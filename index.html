@@ -29,6 +29,14 @@ button:active{transform:scale(.98)}
 <button data-kid="lucas" style="min-height:200px;border-radius:18px;background:var(--bg-tint-orange);color:var(--text-tint-orange);border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:34px;font-weight:600">Lucas</button>
 </div></div>
 <div id="kidBar" hidden style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px"><button id="allKids" style="min-height:40px;padding:0 14px;font-size:14px">&larr; All kids</button><span id="kidName" style="font-size:22px;font-weight:700"></span><span style="width:96px"></span></div>
+<script>
+(function(){
+var BAD=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+var NICE=/\b(ava|zoe|samantha|evan|nathan|noelle|joelle|allison|susan|tom|karen|daniel|moira|serena|aaron|nicky)\b/i;
+function score(v){var n=v.name||'',s=0;if(BAD.test(n))return -999;if(/premium/i.test(n))s+=50;if(/enhanced/i.test(n))s+=40;if(/natural|neural/i.test(n))s+=35;if(/google/i.test(n))s+=25;if(NICE.test(n))s+=20;if(/en[-_]CA/i.test(v.lang))s+=6;else if(/en[-_]US/i.test(v.lang))s+=5;if(v.localService)s+=2;return s}
+window.enVoice=function(){var vs;try{vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)})}catch(e){return null}var b=null,bs=-1e9;vs.forEach(function(v){var x=score(v);if(x>bs){bs=x;b=v}});return b};
+})();
+</script>
 <div class="subj" id="navAdam" hidden>
 <button data-t="french">French</button><button data-t="mandarin">Mandarin</button><button data-t="spelling">Spelling</button><button data-t="math">Math</button><button data-t="bible">Bible</button>
 </div>
@@ -464,9 +472,9 @@ let mode='practice',r=0,q=[],i=0,stars=0,missed=[],tries=0,retry=false,voice=nul
 let best={practice:R.map(()=>0),quiz:R.map(()=>0)};try{const b=JSON.parse(localStorage.getItem("spBest:"+LIST)||"null");if(b&&b.practice)best=b}catch(e){}
 function saveBest(){try{localStorage.setItem("spBest:"+LIST,JSON.stringify(best))}catch(e){}}
 const N=20,sp='speechSynthesis' in window;
-function pv(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-CA')||v.find(x=>x.lang==='en-US')||v.find(x=>x.lang&&x.lang.startsWith('en'))||null}catch(e){}}
-if(sp){pv();try{speechSynthesis.onvoiceschanged=pv}catch(e){}}
-function say(t,slow){if(!sp){snd.textContent='Sound not available. Say the word out loud to Adam.';return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=slow?0.6:0.85;let s=false;u.onstart=()=>{s=true;snd.textContent=''};speechSynthesis.speak(u);setTimeout(()=>{if(!s&&!speechSynthesis.speaking)snd.textContent='No sound? Check that silent mode is off.'},2000)}catch(e){}}
+function pv(){try{voice=window.enVoice?window.enVoice():null}catch(e){}}
+if(sp){pv();try{speechSynthesis.addEventListener('voiceschanged',pv)}catch(e){}}
+function say(t,slow){if(!sp){snd.textContent='Sound not available. Say the word out loud to Adam.';return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);pv();if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-CA';u.rate=slow?0.6:0.85;let s=false;u.onstart=()=>{s=true;snd.textContent=''};speechSynthesis.speak(u);setTimeout(()=>{if(!s&&!speechSynthesis.speaking)snd.textContent='No sound? Check that silent mode is off.'},2000)}catch(e){}}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function shuf(a){let b=a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(a.length>1&&b.every((x,k)=>x===a[k]))b=b.slice(1).concat(b[0]);return b}
 function W(n){const d=D[n];return [n,d[0],d[1],d[2],d[3]]}
@@ -754,9 +762,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let voice=null;function pv(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-CA')||v.find(x=>x.lang==='en-US')||v.find(x=>/^en/.test(x.lang))||null}catch(e){}}
-try{pv();speechSynthesis.onvoiceschanged=pv}catch(e){}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=0.85;speechSynthesis.speak(u)}catch(e){}}
+let voice=null;function pv(){try{voice=window.enVoice?window.enVoice():null}catch(e){}}
+try{pv();speechSynthesis.addEventListener('voiceschanged',pv)}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);pv();if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-CA';u.rate=0.85;speechSynthesis.speak(u)}catch(e){}}
 let actx=null;function tone(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();(ok?[660,880]:[220]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ok?'sine':'triangle';g.gain.value=.12;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.12;o.start(t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.stop(t+.26)})}catch(e){}}
 const full=()=>V.parts.map(p=>p.t).join(' ');
 function hdr(l){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><button id="bvBack" style="min-height:44px;padding:0 14px">&larr; Back</button><span style="flex:1;text-align:center;font-size:13px;color:var(--text-secondary)">'+V.ref+' · '+l+'</span><button id="bvHome" style="min-height:44px;padding:0 14px">Home</button></div>'}
@@ -941,9 +949,9 @@ const STR=[
 const JOIN=[["I wanted to play outside.","It was raining.","but"],["I was hungry.","I ate a snack.","so"],["I like dogs.","I like cats.","and"],["I wore my coat.","It was cold.","because"],["The bell rang.","We went inside.","so"],["I tried to catch the ball.","I missed.","but"],["Mom made pancakes.","I helped her.","and"],["I went to bed early.","I was tired.","because"]];
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let voice=null;function pv(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-CA')||v.find(x=>x.lang==='en-US')||v.find(x=>/^en/.test(x.lang))||null}catch(e){}}
-try{pv();speechSynthesis.onvoiceschanged=pv}catch(e){}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=0.85;speechSynthesis.speak(u)}catch(e){}}
+let voice=null;function pv(){try{voice=window.enVoice?window.enVoice():null}catch(e){}}
+try{pv();speechSynthesis.addEventListener('voiceschanged',pv)}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);pv();if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-CA';u.rate=0.85;speechSynthesis.speak(u)}catch(e){}}
 let actx=null;function tone(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();(ok?[660,880]:[220]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ok?'sine':'triangle';g.gain.value=.12;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.12;o.start(t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.stop(t+.26)})}catch(e){}}
 function hdr(l){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><button id="wrBack" style="min-height:44px;padding:0 14px">&larr; Back</button><span style="flex:1;text-align:center;font-size:13px;color:var(--text-secondary)">'+l+'</span><button id="wrHome" style="min-height:44px;padding:0 14px">Home</button></div>'}
 function bind(back){document.getElementById('wrHome').onclick=home;document.getElementById('wrBack').onclick=back||home}
