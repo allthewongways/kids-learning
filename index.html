@@ -27,6 +27,7 @@ button:active{transform:scale(.98)}
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:720px;margin:0 auto">
 <button data-kid="adam" style="min-height:200px;border-radius:18px;background:var(--bg-tint-blue);color:var(--text-tint-blue);border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:34px;font-weight:600">Adam</button>
 <button data-kid="lucas" style="min-height:200px;border-radius:18px;background:var(--bg-tint-orange);color:var(--text-tint-orange);border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:34px;font-weight:600">Lucas</button>
+<button data-kid="both" style="grid-column:1/-1;min-height:110px;border-radius:18px;background:var(--bg-tint-magenta);color:var(--text-tint-magenta);border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:28px;font-weight:600">Adam + Lucas<span style="font-size:15px;font-weight:500">Mandarin · 2 players</span></button>
 </div></div>
 <div id="kidBar" hidden style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px"><button id="allKids" style="min-height:40px;padding:0 14px;font-size:14px">&larr; All kids</button><span id="kidName" style="font-size:22px;font-weight:700"></span><span style="width:96px"></span></div>
 <script>
@@ -42,6 +43,9 @@ window.enVoice=function(){var vs;try{vs=speechSynthesis.getVoices().filter(funct
 </script>
 <div class="subj" id="navAdam" hidden>
 <button data-t="french">French</button><button data-t="mandarin">Mandarin</button><button data-t="spelling">Spelling</button><button data-t="math">Math</button><button data-t="bible">Bible</button>
+</div>
+<div class="subj" id="navBoth" hidden>
+<button data-t="mandarin">Mandarin</button>
 </div>
 <div class="subj" id="navLucas" hidden>
 <button data-t="lmath">Math</button><button data-t="lwriting">Writing</button><button data-t="mandarin">Mandarin</button>
@@ -326,10 +330,13 @@ function stars(n,sz){var t="";for(var i=0;i<3;i++)t+='<svg width="'+(sz||16)+'" 
 function hdr(sec,label){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><button id="mzBack" style="min-height:44px;padding:0 14px">&larr; Back</button><span style="flex:1;text-align:center;font-size:13px;color:var(--text-secondary)">'+esc(sec.name)+' · '+label+'</span><button id="mzHome" style="min-height:44px;padding:0 14px">Home</button></div>'}
 function bindHome(back){var b=document.getElementById("mzHome");if(b)b.onclick=home;var k=document.getElementById("mzBack");if(k)k.onclick=back||home}
 
+function mode(){return window.KIDMODE||"both"}
+function players(){var m=mode();return m==="adam"?["Adam"]:m==="lucas"?["Lucas"]:["Adam","Lucas"]}
+function bk(s){return mode()==="both"?s.id:s.id+"_"+mode()}
 function home(){
-  var h='<h1 style="margin:0 0 4px">Adam and Lucas\'s Mandarin</h1><p style="margin:0 0 14px;font-size:15px;color:var(--text-secondary)">Mandarin with Mom</p>';
+  var PL=players();var h='<h1 style="margin:0 0 4px">'+(PL.length>1?'Adam and Lucas\'s Mandarin':PL[0]+'\'s Mandarin')+'</h1><p style="margin:0 0 14px;font-size:15px;color:var(--text-secondary)">'+(PL.length>1?'2 players · take turns':'Mandarin with Mom')+'</p>';
   h+='<div class="hgrid">';S.forEach(function(s,i){var c=s.col;
-    h+='<div style="background:'+bg(c)+';border-radius:12px;padding:12px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="flex:1"><span style="font-size:18px;font-weight:500;color:'+fg(c)+'">'+esc(s.name)+'</span><br><span style="font-size:13px;color:'+fg(c)+'">'+esc(s.en)+' · '+s.items.length+' words</span></span><span>'+stars(best[s.id]||0)+'</span></div>';
+    h+='<div style="background:'+bg(c)+';border-radius:12px;padding:12px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="flex:1"><span style="font-size:18px;font-weight:500;color:'+fg(c)+'">'+esc(s.name)+'</span><br><span style="font-size:13px;color:'+fg(c)+'">'+esc(s.en)+' · '+s.items.length+' words</span></span><span>'+stars(best[bk(s)]||0)+'</span></div>';
     h+='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button class="fb fgo" data-s="'+i+'" data-m="cards" style="font-size:14px;background:var(--surface-2)">Flashcards</button><button class="fb fgo" data-s="'+i+'" data-m="test" style="font-size:14px;background:var(--surface-2)">Test</button><button class="fb fgo" data-s="'+i+'" data-m="list" style="font-size:14px;background:var(--surface-2);grid-column:1/-1;min-height:40px">Word list</button></div></div>'});h+='</div>';
   h+='<p style="font-size:13px;color:var(--text-secondary);margin:4px 0 0">For Mom: tap a card to hear it. Pinyin is under the characters. Stars may not be saved after you close the chat.</p>';
   app.innerHTML=h;
@@ -344,13 +351,13 @@ function list(s){
 }
 
 function cards(s){
-  var pile=shuffle(s.items),known=0,flipped=false,prev=[],P=['Adam','Lucas'];
+  var pile=shuffle(s.items),known=0,flipped=false,prev=[],P=players();
   function back(){if(flipped){flipped=false;draw();return}if(prev.length){pile=prev.pop();flipped=false;draw()}else home()}
   function draw(){
-    if(!pile.length){app.innerHTML=hdr(s,"Flashcards")+'<div style="text-align:center;padding:1rem 0"><h2 style="margin:0 0 6px">All done, you two!</h2><p style="margin:0 0 16px">You went through all '+s.items.length+' cards.</p><button class="fb" id="mzT" style="margin-bottom:8px">Take the test</button><button class="fb" id="mzA">Flashcards again</button></div>';bindHome(back);document.getElementById("mzT").onclick=function(){test(s)};document.getElementById("mzA").onclick=function(){cards(s)};return}
+    if(!pile.length){app.innerHTML=hdr(s,"Flashcards")+'<div style="text-align:center;padding:1rem 0"><h2 style="margin:0 0 6px">All done, '+(P.length>1?"you two":P[0])+'!</h2><p style="margin:0 0 16px">You went through all '+s.items.length+' cards.</p><button class="fb" id="mzT" style="margin-bottom:8px">Take the test</button><button class="fb" id="mzA">Flashcards again</button></div>';bindHome(back);document.getElementById("mzT").onclick=function(){test(s)};document.getElementById("mzA").onclick=function(){cards(s)};return}
     var it=pile[0];
-    var who=P[(s.items.length-pile.length)%2];
-    var h=hdr(s,"Flashcards · "+pile.length+" left")+'<p style="text-align:center;font-size:18px;font-weight:500;margin:0 0 8px;color:'+fg(who==="Adam"?"blue":"orange")+'">'+who+'\'s turn</p>';
+    var who=P[(s.items.length-pile.length)%P.length];
+    var h=hdr(s,"Flashcards · "+pile.length+" left")+(P.length>1?'<p style="text-align:center;font-size:18px;font-weight:500;margin:0 0 8px;color:'+fg(who==="Adam"?"blue":"orange")+'">'+who+'\'s turn</p>':'');
     h+='<button class="mzard" id="mzCard" style="width:100%;min-height:240px;background:'+bg(s.col)+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">'+pic(it.pic,130);
     if(!flipped)h+='<div style="font-size:24px;font-weight:500;color:'+fg(s.col)+'">'+esc(it.en)+'</div><div style="font-size:14px;color:'+fg(s.col)+'">Say it in Mandarin, then tap to check</div>';
     else h+='<div style="font-size:30px;font-weight:500;line-height:1.2">'+frHtml(it.fr)+'</div><div style="font-size:17px;color:'+fg(s.col)+'">'+esc(it.say)+'</div><div style="font-size:15px;color:'+fg(s.col)+'">'+esc(it.en)+'</div>';
@@ -366,13 +373,13 @@ function cards(s){
 }
 
 function test(s){
-  var qs=[];while(qs.length<10)qs=qs.concat(shuffle(s.items));qs=qs.slice(0,10);var P=['Adam','Lucas'],sc=[0,0];var r=0,score=0,tries=0,lock=false,missed=[],res=[],oc=["blue","orange","green","violet"];
+  var qs=[];while(qs.length<10)qs=qs.concat(shuffle(s.items));qs=qs.slice(0,10);var P=players(),NP=P.length,sc=P.map(function(){return 0});var r=0,score=0,tries=0,lock=false,missed=[],res=[],oc=["blue","orange","green","violet"];
   function opts(q){return shuffle([q].concat(shuffle(s.items.filter(function(x){return x!==q})).slice(0,3)))}
-  function recount(){score=res.filter(function(x){return x===1}).length;sc=[0,1].map(function(pl){return res.filter(function(x,k){return x===1&&k%2===pl}).length});missed=qs.filter(function(x,k){return res[k]===0})}
+  function recount(){score=res.filter(function(x){return x===1}).length;sc=P.map(function(_,pl){return res.filter(function(x,k){return x===1&&k%NP===pl}).length});missed=qs.filter(function(x,k){return res[k]===0})}
   function back(){if(r>0){r--;res.length=r;recount();draw()}else home()}
   function draw(){
-    var q=qs[r],type=0,pl=r%2,op=opts(q);tries=0;lock=false;
-    var h=hdr(s,"Test · question "+(r+1)+" of "+qs.length)+'<div class="fg" style="margin-bottom:10px">'+P.map(function(n,i){var on=i===pl,c=i?"orange":"blue";return '<div style="border-radius:10px;padding:8px 12px;background:'+(on?bg(c):"var(--surface-2)")+';color:'+(on?fg(c):"inherit")+';border:'+(on?"2px solid currentColor":"1px solid var(--border)")+'"><div style="font-size:14px">'+n+(on?" · your turn":"")+'</div><div style="font-size:24px;font-weight:600">'+sc[i]+'</div></div>'}).join("")+'</div>';
+    var q=qs[r],type=0,pl=r%NP,op=opts(q);tries=0;lock=false;
+    var h=hdr(s,"Test · question "+(r+1)+" of "+qs.length)+'<div class="fg" style="margin-bottom:10px;'+(NP>1?'':'grid-template-columns:1fr')+'">'+P.map(function(n,i){var on=i===pl,c=(n==="Lucas")?"orange":"blue";return '<div style="border-radius:10px;padding:8px 12px;background:'+(on?bg(c):"var(--surface-2)")+';color:'+(on?fg(c):"inherit")+';border:'+(on?"2px solid currentColor":"1px solid var(--border)")+'"><div style="font-size:14px">'+n+(on&&NP>1?" · your turn":"")+'</div><div style="font-size:24px;font-weight:600">'+sc[i]+'</div></div>'}).join("")+'</div>';
     if(type===0){h+='<div style="background:'+bg(s.col)+';border-radius:12px;padding:14px;text-align:center;margin-bottom:12px"><div style="font-size:14px;color:'+fg(s.col)+';margin-bottom:4px">What does this mean?</div><div style="font-size:30px;font-weight:500;line-height:1.2">'+frHtml(q.fr)+'</div><button class="fb" id="mzSpk" style="margin-top:10px;background:var(--surface-2)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Hear it</button></div>';
       h+='<div class="fg">'+op.map(function(o,i){return '<button class="mzard fop" data-o="'+i+'" style="background:'+bg(oc[i])+';color:'+fg(oc[i])+';font-size:18px;font-weight:500;min-height:84px"><div class="flb">'+esc(o.en)+'</div></button>'}).join("")+'</div>'}
     else{h+='<div style="background:'+bg(s.col)+';border-radius:12px;padding:14px;text-align:center;margin-bottom:12px"><div style="font-size:14px;color:'+fg(s.col)+';margin-bottom:4px">How do you say it in Mandarin?</div>'+pic(q.pic,90)+'<div style="font-size:22px;font-weight:500;color:'+fg(s.col)+'">'+esc(q.en)+'</div></div>';
@@ -387,8 +394,8 @@ function test(s){
       else{tone(false);b.classList.remove("fshake");void b.offsetWidth;b.classList.add("fshake")}}});
   }
   function end(){
-    var n=qs.length,st=score>=n-1?3:score>=Math.ceil(n*0.6)?2:1;if(st>(best[s.id]||0))best[s.id]=st;save();
-    var h=hdr(s,"Test done")+'<div style="text-align:center"><h2 style="margin:0 0 6px">Great job, you two!</h2><div style="margin-bottom:6px">'+stars(st,32)+'</div><div class="fg" style="margin:6px 0 10px">'+P.map(function(nm,i){return '<div style="border-radius:10px;padding:8px 12px;background:'+bg(i?"orange":"blue")+';color:'+fg(i?"orange":"blue")+'"><div style="font-size:14px">'+nm+'</div><div style="font-size:26px;font-weight:600">'+sc[i]+' / 5</div></div>'}).join("")+'</div><p style="font-size:22px;font-weight:600;margin:0 0 14px">'+(sc[0]===sc[1]?"It\'s a tie!":P[sc[0]>sc[1]?0:1]+" wins!")+'</p></div>';
+    var n=qs.length,st=score>=n-1?3:score>=Math.ceil(n*0.6)?2:1;if(st>(best[bk(s)]||0))best[bk(s)]=st;save();
+    var h=hdr(s,"Test done")+'<div style="text-align:center"><h2 style="margin:0 0 6px">Great job, '+(NP>1?'you two':P[0])+'!</h2><div style="margin-bottom:6px">'+stars(st,32)+'</div><div class="fg" style="margin:6px 0 10px;'+(NP>1?'':'grid-template-columns:1fr')+'">'+P.map(function(nm,i){var c=nm==="Lucas"?"orange":"blue";return '<div style="border-radius:10px;padding:8px 12px;background:'+bg(c)+';color:'+fg(c)+'"><div style="font-size:14px">'+nm+'</div><div style="font-size:26px;font-weight:600">'+sc[i]+' / '+(qs.length/NP)+'</div></div>'}).join("")+'</div>'+(NP>1?'<p style="font-size:22px;font-weight:600;margin:0 0 14px">'+(sc[0]===sc[1]?"It\'s a tie!":P[sc[0]>sc[1]?0:1]+" wins!")+'</p>':'')+'</div>';
     if(missed.length)h+='<h3 style="margin:0 0 8px">Practise these</h3>'+missed.map(function(it,i){return '<button class="mzard fms" data-i="'+i+'" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:6px;background:'+bg(s.col)+'"><span style="flex:none">'+pic(it.pic,40)+'</span><span style="flex:1;font-size:19px;font-weight:500">'+frHtml(it.fr)+'</span><span style="font-size:14px;color:'+fg(s.col)+'">'+esc(it.en)+'</span></button>'}).join("");
     h+='<button class="fb" id="mzRe" style="margin:12px 0 8px">Play again</button><button class="fb" id="mzH2">Home</button>';
     app.innerHTML=h;bindHome(function(){r=qs.length-1;res.length=r;recount();draw()});
@@ -398,7 +405,7 @@ function test(s){
   draw();
 }
 
-try{home()}catch(e){app.textContent="Something went wrong: "+e.message}
+window.mzHome=home;try{home()}catch(e){app.textContent="Something went wrong: "+e.message}
 })();
 </script>
 
@@ -1089,7 +1096,7 @@ try{home()}catch(e){app.textContent='Something went wrong: '+e.message}
 </script>
 </section>
 <script>
-{const KID={adam:{name:"Adam",nav:"navAdam",tabs:["french","mandarin","spelling","math","bible"]},lucas:{name:"Lucas",nav:"navLucas",tabs:["lmath","lwriting","mandarin"]}};
+{const KID={adam:{name:"Adam",nav:"navAdam",tabs:["french","mandarin","spelling","math","bible"]},lucas:{name:"Lucas",nav:"navLucas",tabs:["lmath","lwriting","mandarin"]},both:{name:"Adam + Lucas",nav:"navBoth",tabs:["mandarin"]}};
 const SEC={french:"secFrench",mandarin:"secMandarin",spelling:"secSpelling",math:"secMath",bible:"secBible",lmath:"secLmath",lwriting:"secLwriting"};
 const COL={french:"violet",mandarin:"magenta",spelling:"blue",math:"green",bible:"orange",lmath:"blue",lwriting:"green"};
 function route(){const hsh=(location.hash||"").slice(1).split("-");const kid=KID[hsh[0]]?hsh[0]:null;
@@ -1097,6 +1104,7 @@ function route(){const hsh=(location.hash||"").slice(1).split("-");const kid=KID
  Object.keys(KID).forEach(k=>document.getElementById(KID[k].nav).hidden=k!==kid);
  let t=kid&&KID[kid].tabs.includes(hsh[1])?hsh[1]:(kid?KID[kid].tabs[0]:null);
  Object.keys(SEC).forEach(k=>document.getElementById(SEC[k]).hidden=k!==t);
+ if(kid&&window.KIDMODE!==kid){window.KIDMODE=kid;try{window.mzHome&&window.mzHome()}catch(e){}}
  if(kid){document.getElementById("kidName").textContent=KID[kid].name;document.querySelectorAll("#"+KID[kid].nav+" button").forEach(x=>{const on=x.dataset.t===t,c=COL[x.dataset.t];x.style.background=on?"var(--bg-tint-"+c+")":"";x.style.color=on?"var(--text-tint-"+c+")":"";x.style.border=on?"2px solid currentColor":""})}
  window.scrollTo(0,0)}
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
