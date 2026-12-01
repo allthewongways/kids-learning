@@ -712,9 +712,9 @@ const GEN={
  range(){const n=R(5,6);const s=new Set();while(s.size<n)s.add(R(1,30));const a=shuf([...s]),mx=Math.max(...a),mn=Math.min(...a),ans=mx-mn;
   return{html:'<p class="q" style="margin:0">What is the <b>range</b>?</p><p class="hint" style="color:inherit">Biggest minus smallest</p>'+tiles(a),run:st=>choose(st,mx,opts4(mx,a),()=>choose(st,mn,opts4(mn,a),()=>choose(st,ans,opts4(ans,[mx+mn,mx,ans+1]),right,mx+' − '+mn+' = ?'),'Step 2: which is the smallest?'),'Step 1: which is the biggest?')}}
 };
-const FACTS=[{id:"mul",name:"Times tables",sym:"×",col:"orange"},{id:"div",name:"Division",sym:"÷",col:"blue"},{id:"add",name:"Adding",sym:"+",col:"green"},{id:"sub",name:"Subtracting",sym:"−",col:"violet"}];
+const FACTS=[{id:"mul",name:"Times tables",sym:"×",col:"orange"},{id:"div",name:"Long division",sym:"÷",col:"blue"},{id:"add",name:"Adding",sym:"+",col:"green"},{id:"sub",name:"Subtracting",sym:"−",col:"violet"}];
 function pick(f){const md=f.id==='mul'||f.id==='div';let h=hdr(f.name+' · pick one')+'<h2 style="margin:4px 0 6px;text-align:center;color:'+fgc(f.col)+'">'+f.sym+' '+f.name+'</h2>';
- if(md)h+='<p class="hint">'+(f.id==='div'?'Pick what to divide by (like 84 ÷ 4 on the test)':'Pick a times table')+'</p><div class="lv">'+(f.id==='div'?[2,3,4,5,6,7,8,9]:[2,3,4,5,6,7,8,9,10,11,12]).map(n=>'<button data-l="'+n+'" style="background:'+bgc(f.col)+';color:'+fgc(f.col)+'">'+n+'</button>').join('')+'<button data-l="mix" style="font-size:16px;background:'+bgc(f.col)+';color:'+fgc(f.col)+'">Mix</button></div>';
+ if(md)h+='<p class="hint">'+(f.id==='div'?'Long division, step by step. Pick what to divide by:':'Pick a times table')+'</p><div class="lv">'+(f.id==='div'?[2,3,4,5,6,7,8,9]:[2,3,4,5,6,7,8,9,10,11,12]).map(n=>'<button data-l="'+n+'" style="background:'+bgc(f.col)+';color:'+fgc(f.col)+'">'+n+'</button>').join('')+'<button data-l="mix" style="font-size:16px;background:'+bgc(f.col)+';color:'+fgc(f.col)+'">Mix</button></div>';
  else h+='<div style="display:grid;gap:10px;margin-top:10px">'+[[10,'Up to 10'],[20,'Up to 20'],[100,'Up to 100']].map(a=>'<button data-l="'+a[0]+'" style="min-height:60px;font-size:20px;font-weight:600;background:'+bgc(f.col)+';color:'+fgc(f.col)+'">'+a[1]+'</button>').join('')+'</div>';
  app.innerHTML=h;bind(home);app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>drill(f,b.dataset.l))}
 function makeQs(f,l){const qs=[];
@@ -726,7 +726,78 @@ function makeQs(f,l){const qs=[];
  return qs}
 function dotsHtml(q){if(q.s==='÷'&&q.a>=20){const d=q.b,t=Math.floor(q.ans/10),o=q.ans%10,c1=d*t*10,c2=d*o;return '<p class="hint">Split it into easy chunks, then add the answers.</p>'+splitHtml(q.a,c1,c2,'÷',d,t*10,o,q.ans,2)}if((q.s==='+'&&q.a+q.b<=20)||(q.s==='−'&&q.a<=20)){const dir=q.s==='+'?1:-1;return '<p class="hint">Start at '+q.a+' and hop '+q.b+(dir>0?' to the right':' to the left')+'.</p>'+nlSvg(20,q.a,q.b,dir,null)}let rows,cols;if(q.s==='×'){rows=q.a;cols=q.b}else if(q.s==='÷'){rows=q.a/q.b;cols=q.b}else return '';
  if(rows*cols>144||rows*cols===0)return '';return '<p class="hint">'+(q.s==='×'?rows+' rows of '+cols+' dots. Count them all.':q.a+' dots in rows of '+cols+'. How many rows?')+'</p><div class="dots" style="grid-template-columns:repeat('+cols+',12px)">'+'<i></i>'.repeat(rows*cols)+'</div>'}
-function drill(f,l){const qs=makeQs(f,l);let i=0,sc=0,miss=[],input='',wrong=0,firsts=[];
+function longDiv(f,l){
+ const N_Q=5,qs=[];const seen=new Set();
+ for(let k=0;k<N_Q;k++){let d,q,t=0;do{d=l==='mix'?(k<2?[2,3,5][R(0,2)]:R(2,9)):+l;const qMax=Math.max(Math.floor(99/d),19);q=k<2?R(11,Math.min(15,qMax)):R(11,qMax);t++}while((q%10===0||seen.has(d*q))&&t<40);seen.add(d*q);qs.push({a:d*q,d:d,ans:q})}
+ let i=0,sc=0,miss=[];
+ const CW=48,RH=52,FS=34,HL='#FAC775',OR='#BA7517',GR='#3B6D11',RD='#E24B4A',BL='#185FA5';
+ function plan(a,d){const dg=String(a).split('').map(Number),n=dg.length;let e=0,N=dg[0];while(N<d&&e<n-1){e++;N=N*10+dg[e]}const st=[];
+  while(true){const q=Math.floor(N/d),p=q*d,r=N-p;st.push({e,N,q,p,r});if(e<n-1){e++;N=r*10+dg[e]}else break}return{dg,n,st}}
+ function play(){if(i>=qs.length)return end();const Q=qs[i],P=plan(Q.a,Q.d),S=P.st;let k=0,ph='div',input='',wrong=0,anyWrong=false;
+  const x0=24+String(Q.d).length*CW*0.62+22,W=x0+P.n*CW+30,rows=2+2*S.length,H=30+rows*RH;
+  const cx=j=>x0+j*CW+CW/2,ry=r=>34+r*RH+FS*0.5;
+  const txt=(s,j,r,col,w)=>'<text x="'+cx(j)+'" y="'+ry(r)+'" text-anchor="middle" font-size="'+FS+'" font-weight="'+(w||600)+'" fill="'+(col||'currentColor')+'">'+s+'</text>';
+  const num=(v,endCol,r,col)=>{const s=String(v);let o='';for(let c=0;c<s.length;c++)o+=txt(s[c],endCol-s.length+1+c,r,col);return o};
+  const box=(c0,c1,r,fill,dash)=>'<rect x="'+(x0+c0*CW+3)+'" y="'+(ry(r)-FS*0.95)+'" width="'+((c1-c0+1)*CW-6)+'" height="'+(FS*1.3)+'" rx="8" fill="'+(fill||'none')+'" '+(dash?'stroke="'+OR+'" stroke-width="3" stroke-dasharray="6 4"':'')+'/>';
+  const nRow=kk=>kk===0?1:3+2*(kk-1);
+  function svg(){let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:'+Math.round(W*1.25)+'px;display:block;margin:12px auto 0;background:var(--surface-2);border-radius:14px;color:var(--ink)" role="img" aria-label="Long division">';
+   const cur=S[k];
+   // highlights first (behind text)
+   if(ph!=='done'){const nr=nRow(k),len=String(cur.N).length;
+    if(ph==='div'||ph==='sub')s+=box(cur.e-len+1,cur.e,nr,HL);
+    if(ph==='div')s+=box(cur.e,cur.e,0,null,true);
+    if(ph==='mul'){s+=box(cur.e,cur.e,0,HL);s+=box(cur.e-Math.max(String(cur.p).length,1)+1,cur.e,2+2*k,null,true)}
+    if(ph==='sub'){s+=box(cur.e-String(cur.p).length+1,cur.e,2+2*k,HL);s+=box(cur.e-String(cur.r).length+1,cur.e,3+2*k,null,true)}
+    if(ph==='bring')s+=box(cur.e+1,cur.e+1,1,HL)}
+   // divisor and bracket
+   const by=ry(1)-FS*0.95;s+='<text x="'+(x0-16)+'" y="'+ry(1)+'" text-anchor="end" font-size="'+FS+'" font-weight="600" fill="'+(ph==='mul'?OR:'currentColor')+'">'+Q.d+'</text>';
+   s+='<path d="M'+(x0-8)+' '+by+' L'+(x0+P.n*CW+6)+' '+by+'" stroke="currentColor" stroke-width="3" fill="none"/><path d="M'+(x0-8)+' '+by+' Q'+(x0+6)+' '+(by+FS*0.65)+' '+(x0-8)+' '+(by+FS*1.35)+'" stroke="currentColor" stroke-width="3" fill="none"/>';
+   P.dg.forEach((v,j)=>s+=txt(v,j,1));
+   // finished and current steps
+   for(let kk=0;kk<=k&&kk<S.length;kk++){const t=S[kk],done=kk<k||ph==='done';
+    const showQ=done||ph!=='div',showP=done||ph==='sub'||ph==='bring',showR=done||ph==='bring';
+    if(showQ)s+=txt(t.q,t.e,0,GR,700);else if(ph==='div'&&input)s+=txt(input,t.e,0,OR,700);
+    const pr=2+2*kk,pl=String(t.p).length,minusCol=t.e-Math.max(pl,String(t.N).length);
+    if(showP||ph==='sub'){s+=num(t.p,t.e,pr);s+=txt('−',minusCol,pr);const ly=ry(pr)+12;s+='<line x1="'+(x0+minusCol*CW+6)+'" y1="'+ly+'" x2="'+(x0+(t.e+1)*CW-4)+'" y2="'+ly+'" stroke="currentColor" stroke-width="3"/>'}
+    else if(ph==='mul'&&kk===k&&input)s+=num(input,t.e,pr,OR);
+    if(showR)s+=num(t.r,t.e,pr+1,kk===S.length-1?GR:'currentColor');else if(ph==='sub'&&kk===k&&input)s+=num(input,t.e,pr+1,OR);
+    // brought-down digit + arrow (belongs to next step)
+    if(kk+1<S.length&&(kk<k)){const col=S[kk+1].e,tr=pr+1;s+=txt(P.dg[col],col,tr,BL,700);const xa=cx(col),y1=ry(1)+12,y2=ry(tr)-FS*0.9;s+='<line x1="'+xa+'" y1="'+y1+'" x2="'+xa+'" y2="'+(y2-6)+'" stroke="'+BL+'" stroke-width="3"/><path d="M'+(xa-7)+' '+(y2-12)+' L'+xa+' '+(y2-1)+' L'+(xa+7)+' '+(y2-12)+'" fill="none" stroke="'+BL+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'}}
+   return s+'</svg>'}
+  const STEPS=[['div','Divide'],['mul','Multiply'],['sub','Subtract'],['bring','Bring down']];
+  function chips(){return '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px">'+STEPS.map(x=>'<div style="text-align:center;padding:8px 2px;border-radius:10px;font-size:15px;font-weight:600;'+(x[0]===ph?'background:'+HL+';color:#412402':'background:var(--surface-2);color:var(--text-secondary)')+'">'+x[1]+'</div>').join('')+'</div><p class="hint" style="font-size:13px;margin:2px 0 0">Does McDonald\'s Sell Burgers?</p>'}
+  function prompt(){const c=S[k];
+   if(ph==='div'){const first=k===0&&c.e>0?'<b>'+Q.d+'</b> can\'t go into <b>'+P.dg[0]+'</b>, so we use <b>'+c.N+'</b>.<br>':'';return first+'How many times does <b>'+Q.d+'</b> go into <b style="background:'+HL+';color:#412402;padding:0 6px;border-radius:6px">'+c.N+'</b>?'}
+   if(ph==='mul')return 'Multiply: <b style="color:'+GR+'">'+c.q+'</b> × <b style="color:'+OR+'">'+Q.d+'</b> = ?';
+   if(ph==='sub')return 'Subtract: <b>'+c.N+'</b> − <b>'+c.p+'</b> = ?';
+   if(ph==='bring')return 'Bring down the next number: <b style="color:'+BL+'">'+P.dg[c.e+1]+'</b>';
+   return ''}
+  function want(){const c=S[k];return ph==='div'?c.q:ph==='mul'?c.p:c.r}
+  function helpHtml(){const c=S[k];if(ph!=='div')return '';let o='<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">';for(let m=1;m<=9;m++){const v=m*Q.d;if(v>c.N+Q.d)break;const ok=v<=c.N;o+='<span class="tile" style="font-size:18px;min-height:44px;'+(ok?'':'text-decoration:line-through;color:'+RD+';border-color:'+RD)+'">'+Q.d+' × '+m+' = '+v+'</span>'}return o+'</div><p class="hint">Pick the biggest one that is not more than '+c.N+'.</p>'}
+  function draw(){
+   app.innerHTML=hdr('Long division · '+(i+1)+' of '+qs.length)+'<div style="display:flex;justify-content:center;gap:3px;margin-bottom:4px">'+stars(sc,qs.length,20)+'</div><div style="text-align:center;font-size:30px;font-weight:600">'+Q.a+' ÷ '+Q.d+'</div>'+(ph==='done'?'':chips())+svg()+'<p class="q" id="ldP" style="font-size:21px;margin-top:12px">'+prompt()+'</p><div id="ldHelp"></div><p class="hint" id="ldMsg" style="min-height:22px"></p><div id="ldCtl"></div>';
+   bind(()=>pick(f));
+   const ctl=document.getElementById('ldCtl');
+   if(ph==='bring'){ctl.innerHTML='<button id="ldBr" style="width:100%;min-height:64px;font-size:22px;font-weight:600;background:var(--bg-tint-blue);color:var(--text-tint-blue)">Bring down the '+P.dg[S[k].e+1]+' ↓</button>';document.getElementById('ldBr').onclick=()=>{tone(true);k++;ph='div';input='';wrong=0;draw()};return}
+   if(ph==='done'){const ok=!anyWrong;if(ok)sc++;else miss.push(Q);document.getElementById('ldP').innerHTML='<span style="color:var(--text-success);font-weight:600">No remainder!</span><br><b>'+Q.a+' ÷ '+Q.d+' = '+Q.ans+'</b><br><span style="font-size:17px">Check: '+Q.ans+' × '+Q.d+' = '+Q.a+' ✓</span>';ctl.innerHTML='<button id="ldNx" style="width:100%;min-height:58px;font-size:19px">'+(i<qs.length-1?'Next question':'See my stars')+'</button>';document.getElementById('ldNx').onclick=()=>{i++;play()};return}
+   ctl.innerHTML='<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'<button data-n="del" aria-label="Delete">&larr;</button><button data-n="0">0</button><button data-n="ok" style="background:var(--bg-success);color:var(--text-success);font-size:20px">Check</button></div>';
+   ctl.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const n=b.dataset.n;
+    if(n==='del'){input=input.slice(0,-1);draw();return}
+    if(n!=='ok'){if(input.length<3){input+=n;draw()}return}
+    if(!input){document.getElementById('ldMsg').textContent='Tap a number first';return}
+    if(+input===want()){tone(true);input='';wrong=0;
+     if(ph==='div')ph='mul';else if(ph==='mul')ph='sub';else ph=(k<S.length-1)?'bring':'done';
+     draw();if(ph!=='done')document.getElementById('ldMsg').innerHTML='<span style="color:var(--text-success);font-weight:600">'+['Yes!','Nice!','Good!','Right!'][R(0,3)]+'</span>'}
+    else{wrong++;anyWrong=true;tone(false);input='';draw();const box=app.querySelector('.pad');box.classList.add('shake');
+     const msg=document.getElementById('ldMsg');
+     if(wrong>=2)msg.innerHTML='The answer is <b>'+want()+'</b>. Type it in.';
+     else{msg.textContent='Not quite. Try again!';document.getElementById('ldHelp').innerHTML=helpHtml()}}})}
+  draw()}
+ function end(){const st=sc>=qs.length?3:sc>=3?2:1;if(st>(best[f.id]||0))best[f.id]=st;save();
+  app.innerHTML=hdr('Long division · done')+'<div style="text-align:center"><h2 style="margin:4px 0">Great job, Adam!</h2><div style="display:flex;justify-content:center;gap:4px;margin:8px 0">'+stars(st,3,40)+'</div><p class="q">'+sc+' of '+qs.length+' with no mistakes</p></div>'+(miss.length?'<h3 style="margin:8px 0">Practise these</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+miss.map(q=>'<span class="tile" style="font-size:20px">'+q.a+' ÷ '+q.d+' = '+q.ans+'</span>').join('')+'</div>':'')+'<button id="ldAg" style="width:100%;min-height:56px;font-size:18px;margin-bottom:8px">Play again</button><button id="ldPk" style="width:100%;min-height:56px;font-size:18px;margin-bottom:8px">Pick another</button><button id="ldH" style="width:100%;min-height:56px;font-size:18px">Home</button>';
+  bind(()=>pick(f));document.getElementById('ldAg').onclick=()=>longDiv(f,l);document.getElementById('ldPk').onclick=()=>pick(f);document.getElementById('ldH').onclick=home}
+ play()}
+function drill(f,l){if(f.id==='div')return longDiv(f,l);const qs=makeQs(f,l);let i=0,sc=0,miss=[],input='',wrong=0,firsts=[];
  function draw(){if(i>=qs.length)return end();const q=qs[i];input='';wrong=0;
   app.innerHTML=hdr(f.name+' · '+(i+1)+' of '+qs.length)+'<div style="display:flex;justify-content:center;gap:2px;margin-bottom:6px">'+stars(sc,10,16)+'</div><div style="background:'+bgc(f.col)+';color:'+fgc(f.col)+';border-radius:14px;padding:18px;text-align:center"><div style="font-size:clamp(34px,11vw,48px);font-weight:600;letter-spacing:2px">'+q.a+' '+q.s+' '+q.b+' = <span id="mfIn" style="display:inline-block;min-width:70px;border-bottom:4px solid currentColor">&nbsp;</span></div></div><div id="mfHelp"></div><p class="hint" id="mfMsg" style="min-height:22px"></p><div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'<button data-n="del" aria-label="Delete">&larr;</button><button data-n="0">0</button><button data-n="ok" style="background:var(--bg-success);color:var(--text-success);font-size:20px">Check</button></div>';
   bind(()=>{if(i>0){i--;firsts.length=i;sc=firsts.filter(Boolean).length;miss=miss.filter(m=>qs.indexOf(m)<i);draw()}else pick(f)});
