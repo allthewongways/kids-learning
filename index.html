@@ -714,16 +714,17 @@ const GEN={
 };
 const FACTS=[{id:"mul",name:"Times tables",sym:"×",col:"orange"},{id:"div",name:"Division",sym:"÷",col:"blue"},{id:"add",name:"Adding",sym:"+",col:"green"},{id:"sub",name:"Subtracting",sym:"−",col:"violet"}];
 function pick(f){const md=f.id==='mul'||f.id==='div';let h=hdr(f.name+' · pick one')+'<h2 style="margin:4px 0 6px;text-align:center;color:'+fgc(f.col)+'">'+f.sym+' '+f.name+'</h2>';
- if(md)h+='<p class="hint">Pick a times table</p><div class="lv">'+[2,3,4,5,6,7,8,9,10,11,12].map(n=>'<button data-l="'+n+'" style="background:'+bgc(f.col)+';color:'+fgc(f.col)+'">'+n+'</button>').join('')+'<button data-l="mix" style="font-size:16px;background:'+bgc(f.col)+';color:'+fgc(f.col)+'">Mix</button></div>';
+ if(md)h+='<p class="hint">'+(f.id==='div'?'Pick what to divide by (like 84 ÷ 4 on the test)':'Pick a times table')+'</p><div class="lv">'+(f.id==='div'?[2,3,4,5,6,7,8,9]:[2,3,4,5,6,7,8,9,10,11,12]).map(n=>'<button data-l="'+n+'" style="background:'+bgc(f.col)+';color:'+fgc(f.col)+'">'+n+'</button>').join('')+'<button data-l="mix" style="font-size:16px;background:'+bgc(f.col)+';color:'+fgc(f.col)+'">Mix</button></div>';
  else h+='<div style="display:grid;gap:10px;margin-top:10px">'+[[10,'Up to 10'],[20,'Up to 20'],[100,'Up to 100']].map(a=>'<button data-l="'+a[0]+'" style="min-height:60px;font-size:20px;font-weight:600;background:'+bgc(f.col)+';color:'+fgc(f.col)+'">'+a[1]+'</button>').join('')+'</div>';
  app.innerHTML=h;bind(home);app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>drill(f,b.dataset.l))}
 function makeQs(f,l){const qs=[];
- if(f.id==='mul'||f.id==='div'){let bs=shuf([1,2,3,4,5,6,7,8,9,10,11,12]);const easy=bs.filter(x=>[1,2,5,10].includes(x)).slice(0,3);bs=easy.concat(shuf(bs.filter(x=>!easy.includes(x)))).slice(0,10);
+ if(f.id==='div'){const seen=new Set();for(let k=0;k<10;k++){let d,q,tries=0;do{d=l==='mix'?(k<3?[2,3,5][R(0,2)]:R(2,9)):+l;const qMax=Math.max(Math.floor(99/d),19);q=k<3?R(11,Math.min(15,qMax)):R(11,qMax);tries++}while(seen.has(d*q)&&tries<30);seen.add(d*q);qs.push({a:d*q,b:d,s:'÷',ans:q})}return qs}
+ if(f.id==='mul'){let bs=shuf([1,2,3,4,5,6,7,8,9,10,11,12]);const easy=bs.filter(x=>[1,2,5,10].includes(x)).slice(0,3);bs=easy.concat(shuf(bs.filter(x=>!easy.includes(x)))).slice(0,10);
   bs.forEach(b=>{const t=l==='mix'?R(2,12):+l;qs.push(f.id==='mul'?{a:t,b:b,s:'×',ans:t*b}:{a:t*b,b:t,s:'÷',ans:b})})}
  else{const N=+l;const tmp=[];for(let k=0;k<10;k++){if(f.id==='add'){const a=R(0,N-1),b=R(1,N-a);tmp.push({a,b,s:'+',ans:a+b})}else{const a=R(1,N),b=R(0,a);tmp.push({a,b,s:'−',ans:a-b})}}
   tmp.sort((x,y)=>x.a+x.b-y.a-y.b);tmp.slice(0,3).concat(shuf(tmp.slice(3))).forEach(q=>qs.push(q))}
  return qs}
-function dotsHtml(q){if((q.s==='+'&&q.a+q.b<=20)||(q.s==='−'&&q.a<=20)){const dir=q.s==='+'?1:-1;return '<p class="hint">Start at '+q.a+' and hop '+q.b+(dir>0?' to the right':' to the left')+'.</p>'+nlSvg(20,q.a,q.b,dir,null)}let rows,cols;if(q.s==='×'){rows=q.a;cols=q.b}else if(q.s==='÷'){rows=q.a/q.b;cols=q.b}else return '';
+function dotsHtml(q){if(q.s==='÷'&&q.a>=20){const d=q.b,t=Math.floor(q.ans/10),o=q.ans%10,c1=d*t*10,c2=d*o;return '<p class="hint">Split it into easy chunks, then add the answers.</p>'+splitHtml(q.a,c1,c2,'÷',d,t*10,o,q.ans,2)}if((q.s==='+'&&q.a+q.b<=20)||(q.s==='−'&&q.a<=20)){const dir=q.s==='+'?1:-1;return '<p class="hint">Start at '+q.a+' and hop '+q.b+(dir>0?' to the right':' to the left')+'.</p>'+nlSvg(20,q.a,q.b,dir,null)}let rows,cols;if(q.s==='×'){rows=q.a;cols=q.b}else if(q.s==='÷'){rows=q.a/q.b;cols=q.b}else return '';
  if(rows*cols>144||rows*cols===0)return '';return '<p class="hint">'+(q.s==='×'?rows+' rows of '+cols+' dots. Count them all.':q.a+' dots in rows of '+cols+'. How many rows?')+'</p><div class="dots" style="grid-template-columns:repeat('+cols+',12px)">'+'<i></i>'.repeat(rows*cols)+'</div>'}
 function drill(f,l){const qs=makeQs(f,l);let i=0,sc=0,miss=[],input='',wrong=0,firsts=[];
  function draw(){if(i>=qs.length)return end();const q=qs[i];input='';wrong=0;
