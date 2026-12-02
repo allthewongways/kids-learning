@@ -581,7 +581,7 @@ const SK=[
  {id:"linex",g:"u",name:"Number line × ÷",col:"magenta",rule:"Times = equal jumps forward. Divide = how many equal jumps back to 0.",ex:"3 × 4: 3 jumps of 4 → 4, 8, 12. And 12 ÷ 4: jump back by 4s → 3 jumps."},
  {id:"fam",g:"u",name:"Fact families + −",col:"green",rule:"Part + part = whole. Whole − part = the other part.",ex:"4 + 5 = 9, 5 + 4 = 9, 9 − 4 = 5, 9 − 5 = 4. Same 3 numbers, 4 facts!"},
  {id:"famx",g:"u",name:"Fact families × ÷",col:"blue",rule:"Part × part = whole. Whole ÷ part = the other part.",ex:"3 × 4 = 12, 4 × 3 = 12, 12 ÷ 3 = 4, 12 ÷ 4 = 3."},
- {id:"splitmul",g:"u",name:"Split to multiply",col:"violet",rule:"Big number? Split it into tens and ones. Times each part, then add.",ex:"96 × 7 → 90 × 7 = 630 and 6 × 7 = 42 → 630 + 42 = 672."},
+ {id:"colmul",g:"u",name:"Multiply",col:"violet",rule:"Start with the ones. Multiply, write the ones digit, carry the tens. Then multiply the tens and add the carry.",ex:"96 × 7 → 6 × 7 = 42: write 2, carry 4. 9 × 7 = 63, plus 4 = 67. Answer: 672."},
  {id:"longdiv",g:"u",name:"Long division",col:"blue",rule:"Divide, multiply, subtract, bring down. Repeat until there's nothing left to bring down.",ex:"96 ÷ 8 → 8 goes into 9 once (write 1 on top). 1 × 8 = 8. 9 − 8 = 1. Bring down the 6 → 16. 8 goes into 16 twice (write 2). 2 × 8 = 16. 16 − 16 = 0. Answer: 12."},
  {id:"splitdiv",g:"u",name:"Split to divide",col:"aqua",rule:"Big number? Split it into easy chunks. Divide each chunk, then add.",ex:"84 ÷ 4 → 80 ÷ 4 = 20 and 4 ÷ 4 = 1 → 20 + 1 = 21."},
  {id:"graph",name:"Read the graph",col:"magenta",rule:"Find the bar, then look across to the numbers.",ex:"The tallest bar is the most. The shortest bar is the least."},
@@ -590,7 +590,7 @@ const SK=[
  {id:"median",name:"Median",col:"blue",rule:"Median = the MIDDLE number, after you put them in order.",ex:"7, 2, 5 → in order: 2, 5, 7 → the middle is 5."},
  {id:"mean",name:"Mean",col:"green",rule:"Mean = add them all up, then divide by how many.",ex:"2, 4, 6 → 2+4+6 = 12 → 12 ÷ 3 = 4. The mean is 4."},
  {id:"range",name:"Range",col:"violet",rule:"Range = biggest minus smallest.",ex:"3, 9, 5 → biggest 9, smallest 3 → 9 − 3 = 6."}];
-const OFF=new Set(['line','fam','graph','stack','mode','median','mean','range','add','sub','div','splitdiv']);
+const OFF=new Set(['linex','famx','graph','stack','mode','median','mean','range','add','sub','div','splitdiv']);
 let best={};try{best=JSON.parse(localStorage.getItem('maBest')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('maBest',JSON.stringify(best))}catch(e){}}
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -607,9 +607,9 @@ function home(){cur=null;
  const card=(s,i)=>'<div style="background:'+bgc(s.col)+';border-radius:12px;padding:12px;margin-bottom:10px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:20px;font-weight:600;color:'+fgc(s.col)+'">'+s.name+'</span><span>'+stars(best[s.id]||0,3)+'</span></div><div style="font-size:15px;color:'+fgc(s.col)+';margin-bottom:10px">'+s.rule+'</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button class="mgo" data-i="'+i+'" data-m="learn" style="min-height:48px;background:var(--surface-2)">Learn it</button><button class="mgo" data-i="'+i+'" data-m="play" style="min-height:48px;background:var(--surface-2)">Practise</button></div></div>';
  const dc=SK.map((s,i)=>s.g!=='u'&&!OFF.has(s.id)?card(s,i):'').join('');
  h=h.replace('<h2 style="margin:0 0 8px;font-size:20px">Data</h2>','<h2 style="margin:0 0 8px;font-size:20px">Understand it</h2><div class="hgrid">'+SK.map((s,i)=>s.g==='u'&&!OFF.has(s.id)?card(s,i):'').join('')+'</div>'+(dc?'<h2 style="margin:14px 0 8px;font-size:20px">Data</h2><div class="hgrid">'+dc+'</div>':''));
- h+='<p class="hint" style="font-size:13px">For Mom: focusing on × and ÷ for now (other topics hidden). 5 questions per practice. Send me a photo of his homework and I can match it.</p>';
- app.innerHTML=h;app.querySelectorAll('.mfg').forEach(b=>b.onclick=()=>{const f=FACTS[+b.dataset.i];f.id==='mul'?drill(f,'mix'):pick(f)});app.querySelectorAll('.mgo').forEach(b=>b.onclick=()=>{const s=SK[+b.dataset.i];b.dataset.m==='learn'?learn(s):(s.id==='longdiv'?longDiv({id:'longdiv'},'mix'):start(s))})}
-function learn(s){app.innerHTML=hdr(s.name+' · Learn it')+'<div style="background:'+bgc(s.col)+';border-radius:12px;padding:18px;color:'+fgc(s.col)+'"><div class="rule">'+s.rule+'</div><p class="q" style="font-size:19px">'+s.ex+'</p></div>'+(s.id==='line'?nlSvg(20,6,3,1,null):'')+(s.id==='linex'?nlSvg(20,0,3,1,null,4):'')+(s.id==='fam'?triSvg(9,4,5,-1,'+'):'')+(s.id==='famx'?triSvg(12,3,4,-1,'×'):'')+(s.id==='splitmul'?splitHtml(96,90,6,'×',7,630,42,672,3):'')+(s.id==='splitdiv'?splitHtml(84,80,4,'÷',4,20,1,21,3):'')+(s.id==='graph'?graphSvg(sampleGraph(),null):'')+(s.id==='stack'?stackSvg(sampleStack(),{})+'<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-top:12px"><div style="font-weight:600;margin-bottom:6px">Stacked bar graph checklist</div>'+s.check.map(c=>'<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><span style="flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:4px;margin-top:3px"></span><span>'+c+'</span></div>').join('')+'</div>':'')+'<button id="maGo" style="width:100%;min-height:56px;font-size:18px;margin-top:14px">Practise '+s.name.toLowerCase()+'</button>';bind(home);document.getElementById('maGo').onclick=()=>start(s)}
+ h+='<p class="hint" style="font-size:13px">For Mom: focusing on + − facts, × and ÷ for now (other topics hidden). 5 questions per practice. Send me a photo of his homework and I can match it.</p>';
+ app.innerHTML=h;app.querySelectorAll('.mfg').forEach(b=>b.onclick=()=>{const f=FACTS[+b.dataset.i];f.id==='mul'?drill(f,'mix'):pick(f)});app.querySelectorAll('.mgo').forEach(b=>b.onclick=()=>{const s=SK[+b.dataset.i];b.dataset.m==='learn'?learn(s):(s.id==='longdiv'?longDiv({id:'longdiv'},'mix'):s.id==='colmul'?colMul({id:'colmul'}):start(s))})}
+function learn(s){app.innerHTML=hdr(s.name+' · Learn it')+'<div style="background:'+bgc(s.col)+';border-radius:12px;padding:18px;color:'+fgc(s.col)+'"><div class="rule">'+s.rule+'</div><p class="q" style="font-size:19px">'+s.ex+'</p></div>'+(s.id==='line'?nlSvg(20,6,3,1,null):'')+(s.id==='linex'?nlSvg(20,0,3,1,null,4):'')+(s.id==='fam'?triSvg(9,4,5,-1,'+'):'')+(s.id==='famx'?triSvg(12,3,4,-1,'×'):'')+(s.id==='colmul'?mulExample():'')+(s.id==='splitdiv'?splitHtml(84,80,4,'÷',4,20,1,21,3):'')+(s.id==='graph'?graphSvg(sampleGraph(),null):'')+(s.id==='stack'?stackSvg(sampleStack(),{})+'<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-top:12px"><div style="font-weight:600;margin-bottom:6px">Stacked bar graph checklist</div>'+s.check.map(c=>'<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><span style="flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:4px;margin-top:3px"></span><span>'+c+'</span></div>').join('')+'</div>':'')+'<button id="maGo" style="width:100%;min-height:56px;font-size:18px;margin-top:14px">Practise '+s.name.toLowerCase()+'</button>';bind(home);document.getElementById('maGo').onclick=()=>s.id==='colmul'?colMul({id:'colmul'}):s.id==='longdiv'?longDiv({id:'longdiv'},'mix'):start(s)}
 function start(s){cur=s;qn=0;score=0;hist=[];next()}
 function next(){if(qn>=5)return done();tries=0;const g=GEN[cur.id]();hist[qn]=g;show(g)}
 function top(){return hdr(cur.name+' · question '+(qn+1)+' of 5')+'<div style="display:flex;justify-content:center;gap:4px;margin-bottom:6px">'+stars(score,5,22)+'</div>'}
@@ -791,6 +791,54 @@ function longDiv(f,l){
  function end(){const st=sc>=qs.length?3:sc>=3?2:1;if(st>(best[f.id]||0))best[f.id]=st;save();
   app.innerHTML=hdr('Long division · done')+'<div style="text-align:center"><h2 style="margin:4px 0">Great job, Adam!</h2><div style="display:flex;justify-content:center;gap:4px;margin:8px 0">'+stars(st,3,40)+'</div><p class="q">'+sc+' of '+qs.length+' with no mistakes</p></div>'+(miss.length?'<h3 style="margin:8px 0">Practise these</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+miss.map(q=>'<span class="tile" style="font-size:20px">'+q.a+' ÷ '+q.d+' = '+q.ans+'</span>').join('')+'</div>':'')+'<button id="ldAg" style="width:100%;min-height:56px;font-size:18px;margin-bottom:8px">Play again</button><button id="ldH" style="width:100%;min-height:56px;font-size:18px">Home</button>';
   bind(home);document.getElementById('ldAg').onclick=()=>longDiv(f,l);document.getElementById('ldH').onclick=home}
+ play()}
+function mulSvg(Q,S,k,vals,sel,bad,fixed,done){const CW=50,RH=54,FS=34,HL='#FAC775',OR='#BA7517',n=Q.dg.length,C=n+1,x0=58,W=x0+C*CW+24,H=30+4*RH;
+ const cx=j=>x0+j*CW+CW/2,ry=r=>30+r*RH+FS*0.5;
+ const t=(v,j,r,col,fs,w)=>'<text x="'+cx(j)+'" y="'+ry(r)+'" text-anchor="middle" font-size="'+(fs||FS)+'" font-weight="'+(w||600)+'" fill="'+(col||'currentColor')+'">'+v+'</text>';
+ let s='<svg id="cmSvg" viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:'+Math.round(W*1.35)+'px;display:block;margin:12px auto 0;background:var(--surface-2);border-radius:14px;color:var(--ink);touch-action:manipulation" role="img" aria-label="Multiplication">';
+ if(!done&&S){const p=C-1-k;s+='<rect x="'+(x0+p*CW+2)+'" y="'+(ry(1)-FS*1.0)+'" width="'+(CW-4)+'" height="'+(RH*2-6)+'" rx="8" fill="'+HL+'" opacity="0.45"/>'}
+ Q.dg.forEach((v,j)=>s+=t(v,C-n+j,1));
+ s+=t(Q.m,C-1,2)+'<text x="'+(x0+(C-1)*CW-CW*0.35)+'" y="'+ry(2)+'" text-anchor="middle" font-size="'+FS+'" font-weight="600" fill="currentColor">×</text>';
+ const ly=ry(2)+14;s+='<line x1="'+(x0-6)+'" y1="'+ly+'" x2="'+(x0+C*CW)+'" y2="'+ly+'" stroke="currentColor" stroke-width="3"/>';
+ fixed.forEach(F=>s+=F[2]===0?t(F[0],F[1],0,OR,24,700).replace('y="'+ry(0)+'"','y="'+(ry(0)+14)+'"'):t(F[0],F[1],F[2],F[3]));
+ if(!done&&S)S.forEach((c,i)=>{const on=i===sel,small=c.row===0,w=small?CW-16:CW-8,h=small?30:FS*1.3,x=x0+c.col*CW+(CW-w)/2,y=small?ry(0)-8:ry(c.row)-FS*0.95;
+  s+='<rect data-c="'+i+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="7" fill="'+(bad[i]?'#F7C1C1':on?HL:'rgba(127,127,127,0.08)')+'" stroke="'+(on?OR:'var(--line)')+'" stroke-width="'+(on?3:2)+'" '+(on?'':'stroke-dasharray="6 4"')+' style="cursor:pointer"/>';
+  if(vals[i]!==undefined)s+='<text x="'+cx(c.col)+'" y="'+(small?ry(0)+14:ry(c.row))+'" text-anchor="middle" font-size="'+(small?24:FS)+'" font-weight="700" fill="'+OR+'" pointer-events="none">'+vals[i]+'</text>'});
+ return s+'</svg>'}
+function mulPlan(a,m){const dg=String(a).split('').map(Number),n=dg.length,C=n+1,st=[];let carry=0;
+ for(let s=0;s<n;s++){const d=dg[n-1-s],p=C-1-s,prod=d*m+carry,last=s===n-1,g=[];
+  if(!last){g.push({col:p,row:3,want:prod%10});carry=Math.floor(prod/10);if(carry)g.push({col:p-1,row:0,want:carry})}
+  else{const ps=String(prod);for(let j=0;j<ps.length;j++)g.push({col:p-ps.length+1+j,row:3,want:+ps[j]})}
+  st.push(g)}return{dg,st}}
+function mulExample(){const Q={dg:[9,6],m:7};return mulSvg(Q,null,0,{},0,{},[[4,1,0],[6,0,3],[7,1,3],[2,2,3]],true)}
+function colMul(f){
+ const qs=[],seen=new Set();for(let k=0;k<5;k++){let a,m,t=0;do{m=k<2?R(2,5):R(3,9);a=k<4?R(k<2?12:21,k<2?49:99):R(102,399);t++}while((a%10===0||seen.has(a+'x'+m)||(a%10)*m<10)&&t<50);seen.add(a+'x'+m);qs.push({a,m,ans:a*m})}
+ let i=0,sc=0,miss=[];
+ function play(){if(i>=qs.length)return end();const q=qs[i],P=mulPlan(q.a,q.m),Q={dg:P.dg,m:q.m};let k=0,vals={},sel=0,tries=0,anyWrong=false,bad={},fixed=[],done=false;
+  const G=()=>P.st[k];
+  const redraw=()=>{const w=document.getElementById('cmWrap');w.innerHTML=mulSvg(Q,done?null:G(),k,vals,sel,bad,fixed,done);bindBoxes()};
+  function msg(h){const m=document.getElementById('cmMsg');if(m)m.innerHTML=h}
+  function commit(){G().forEach(c=>fixed.push([c.want,c.col,c.row,c.row===3?'#3B6D11':null]));k++;vals={};sel=0;tries=0;bad={};if(k>=P.st.length)done=true}
+  function check(){const g=G();if(g.some((c,n)=>vals[n]===undefined))return;const wr=g.map((c,n)=>+vals[n]!==c.want?n:-1).filter(n=>n>=0);
+   if(!wr.length){tone(true);commit();draw();if(!done)msg('<span style="color:var(--text-success);font-weight:600">'+['Yes!','Nice!','Good!','Right!'][R(0,3)]+'</span>');return}
+   tone(false);anyWrong=true;tries++;bad={};wr.forEach(n=>{bad[n]=1;delete vals[n]});sel=wr[0];redraw();msg(tries>=2?'Not quite. Tap <b>Hint</b> if you\'re stuck.':'Not quite. Try again!');setTimeout(()=>{bad={};redraw()},700)}
+  let hintLv=0;
+  function hint(){anyWrong=true;hintLv++;const s=k,d=P.dg[P.dg.length-1-s],car=s?(fixed.filter(F=>F[2]===0).slice(-1)[0]||[0])[0]:0;
+   if(hintLv===1){msg('<b>'+d+' × '+q.m+'</b>'+(s&&car?' then <b>+ '+car+'</b>':'')+(s<P.dg.length-1?'. Write the ones digit below. Carry the tens up top.':'. Write the whole answer below.'));return}
+   G().forEach((c,n)=>vals[n]=String(c.want));redraw();msg('Here it is. Look at it, then keep going.');setTimeout(()=>{hintLv=0;commit();draw()},1600)}
+  function bindBoxes(){document.querySelectorAll('#cmSvg rect[data-c]').forEach(r=>r.onclick=()=>{sel=+r.dataset.c;redraw()})}
+  function draw(){
+   app.innerHTML=hdr('Multiply · '+(i+1)+' of '+qs.length)+'<div style="display:flex;justify-content:center;gap:3px;margin-bottom:4px">'+stars(sc,qs.length,20)+'</div><div style="text-align:center;font-size:30px;font-weight:600">'+q.a+' × '+q.m+'</div><div id="cmWrap"></div><p class="hint" id="cmMsg" style="min-height:24px;font-size:17px;text-align:center"></p><div id="cmCtl"></div>';
+   bind(home);redraw();const ctl=document.getElementById('cmCtl');
+   if(done){if(!anyWrong)sc++;else miss.push(q);msg('<span style="color:var(--text-success);font-weight:600;font-size:20px">'+q.a+' × '+q.m+' = '+q.ans+'</span>');ctl.innerHTML='<button id="cmNx" style="width:100%;min-height:58px;font-size:19px">'+(i<qs.length-1?'Next question':'See my stars')+'</button>';document.getElementById('cmNx').onclick=()=>{i++;play()};return}
+   ctl.innerHTML='<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'<button data-n="del" aria-label="Delete">&larr;</button><button data-n="0">0</button><button data-n="hint" style="font-size:18px">Hint</button></div>';
+   ctl.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const n=b.dataset.n,g=G();if(n==='hint')return hint();
+    if(n==='del'){if(vals[sel]===undefined&&sel>0)sel--;delete vals[sel];redraw();return}
+    vals[sel]=n;let nx=-1;for(let t=1;t<=g.length;t++){const c=(sel+t)%g.length;if(vals[c]===undefined){nx=c;break}}if(nx>=0){sel=nx;redraw()}else check()})}
+  draw()}
+ function end(){const st=sc>=qs.length?3:sc>=3?2:1;if(st>(best[f.id]||0))best[f.id]=st;save();
+  app.innerHTML=hdr('Multiply · done')+'<div style="text-align:center"><h2 style="margin:4px 0">Great job, Adam!</h2><div style="display:flex;justify-content:center;gap:4px;margin:8px 0">'+stars(st,3,40)+'</div><p class="q">'+sc+' of '+qs.length+' with no mistakes</p></div>'+(miss.length?'<h3 style="margin:8px 0">Practise these</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'+miss.map(q=>'<span class="tile" style="font-size:20px">'+q.a+' × '+q.m+' = '+q.ans+'</span>').join('')+'</div>':'')+'<button id="cmAg" style="width:100%;min-height:56px;font-size:18px;margin-bottom:8px">Play again</button><button id="cmH" style="width:100%;min-height:56px;font-size:18px">Home</button>';
+  bind(home);document.getElementById('cmAg').onclick=()=>colMul(f);document.getElementById('cmH').onclick=home}
  play()}
 function drill(f,l){if(f.id==='div')return longDiv(f,l);const qs=makeQs(f,l);let i=0,sc=0,miss=[],input='',wrong=0,firsts=[];
  function draw(){if(i>=qs.length)return end();const q=qs[i];input='';wrong=0;
