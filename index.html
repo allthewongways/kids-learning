@@ -993,7 +993,10 @@ const SK=[
  {id:"by3",name:"Counting by 3s",col:"red",rule:"3s change because every few jumps you go past a ten.",ex:"3, 6, 9... then 9 + 3: 1 more makes 10, and 2 are left over, so 12. The ones go 3, 6, 9, then 2, 5, 8, then 1, 4, 7, then 0 at 30!"},
  {id:"tally",name:"Tally charts",col:"green",rule:"Each line is 1. A bundle of 5 has a line across it.",ex:"|||| with a line across = 5. Count the bundles by 5s, then add the extra lines."},
  {id:"picto",name:"Picture graphs",col:"magenta",rule:"Count the pictures in each row.",ex:"The row with the most pictures is the most. The row with the fewest is the least."},
- {id:"carry",name:"Adding with carrying",col:"blue",rule:"Add the ones first. If you get 10 or more, carry the ten!",ex:"27 + 15: 7 + 5 = 12. Write 2, carry 1 ten. Then 1 + 2 + 1 = 4 tens. Answer: 42."}];
+ {id:"carry",name:"Adding with carrying",col:"blue",rule:"Add the ones first. If you get 10 or more, carry the ten!",ex:"27 + 15: 7 + 5 = 12. Write 2, carry 1 ten. Then 1 + 2 + 1 = 4 tens. Answer: 42."},
+ {id:"shapes",name:"Shapes",col:"violet",rule:"Count the sides and corners. A line of symmetry folds a shape into 2 matching halves.",ex:"A square has 4 equal sides and 4 lines of symmetry. A rectangle has 4 sides and 2 lines of symmetry."},
+ {id:"compose",name:"Build with shapes",col:"aqua",rule:"Small shapes can make a big shape. Moving the pieces around doesn't change the area.",ex:"6 triangles make a hexagon. 6 squares in a row or in an L shape both cover the same space."},
+ {id:"congr",name:"Congruent shapes",col:"orange",rule:"Congruent = same shape AND same size. You can turn it or flip it and it still matches.",ex:"Turn a shape around and it's still congruent. Make it bigger and it's not."}];
 let best={};try{best=JSON.parse(localStorage.getItem('luBest')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('luBest',JSON.stringify(best))}catch(e){}}
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1008,7 +1011,7 @@ function bind(back){document.getElementById('luHome').onclick=home;document.getE
 function home(){cur=null;
  app.innerHTML='<h1 style="margin:0 0 12px">Lucas\'s Math</h1><div class="hgrid">'+SK.map((s,i)=>'<div style="background:'+bgc(s.col)+';border-radius:12px;padding:12px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:20px;font-weight:600;color:'+fgc(s.col)+'">'+s.name+'</span><span>'+stars(best[s.id]||0,3)+'</span></div><div style="font-size:15px;color:'+fgc(s.col)+';margin-bottom:10px">'+s.rule+'</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button class="lgo" data-i="'+i+'" data-m="learn" style="min-height:48px;background:var(--surface-2)">Learn it</button><button class="lgo" data-i="'+i+'" data-m="play" style="min-height:48px;background:var(--surface-2)">Practise</button></div></div>').join('')+'</div>';
  app.querySelectorAll('.lgo').forEach(b=>b.onclick=()=>{const s=SK[+b.dataset.i];b.dataset.m==='learn'?learn(s):start(s)})}
-function sample(id){if(id==='by3')return chart30()+line3()+'<p class="q" style="font-size:18px">Why is 9 + 3 = 12?</p>'+tenFrames(9,3);if(id==='skip')return nlSvg(20,0,4,1,null,5).replace('max-width:460px','max-width:520px');if(id==='tally')return tallySvg({t:"Favourite pet",c:["Dog","Cat","Fish"],v:[7,5,2]});if(id==='picto')return pictoSvg({t:"Fruit we ate",c:["Apple","Banana","Grapes"],v:[4,6,2]});return colHtml(27,15,2,null)}
+function sample(id){if(['shapes','compose','congr'].includes(id))return shapeSample(id);if(id==='by3')return chart30()+line3()+'<p class="q" style="font-size:18px">Why is 9 + 3 = 12?</p>'+tenFrames(9,3);if(id==='skip')return nlSvg(20,0,4,1,null,5).replace('max-width:460px','max-width:520px');if(id==='tally')return tallySvg({t:"Favourite pet",c:["Dog","Cat","Fish"],v:[7,5,2]});if(id==='picto')return pictoSvg({t:"Fruit we ate",c:["Apple","Banana","Grapes"],v:[4,6,2]});return colHtml(27,15,2,null)}
 function learn(s){app.innerHTML=hdr(s.name+' · Learn it')+'<div style="background:'+bgc(s.col)+';border-radius:12px;padding:18px;color:'+fgc(s.col)+'"><div style="font-size:22px;font-weight:600;text-align:center">'+s.rule+'</div><p class="q" style="font-size:19px">'+s.ex+'</p></div><div style="text-align:center">'+sample(s.id)+'</div><button id="luGo" style="width:100%;min-height:56px;font-size:18px;margin-top:14px">Practise</button>';bind(home);document.getElementById('luGo').onclick=()=>start(s)}
 function start(s){cur=s;qn=0;score=0;hist=[];next()}
 function next(){if(qn>=5)return done();tries=0;const g=GEN[cur.id]();hist[qn]=g;show(g)}
@@ -1049,6 +1052,9 @@ function line3(){const W=340,x0=14,x1=326,y=78,sx=p=>x0+p*(x1-x0)/30;let s='<svg
  return s+'<text x="170" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#E24B4A">Red jumps go past a ten</text></svg>'}
 function tenFrames(n,k){const tot=n+k,F=Math.ceil(tot/10);let s='<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0">';for(let f=0;f<F;f++){s+='<div style="display:grid;grid-template-columns:repeat(5,22px);gap:3px;padding:5px;border:2px solid currentColor;border-radius:8px">';for(let c=0;c<10;c++){const i=f*10+c,col=i<n?'#378ADD':(i<tot?'#EF9F27':'transparent');s+='<span style="width:22px;height:22px;border-radius:50%;background:'+col+';border:1px solid var(--line)"></span>'}s+='</div>'}return s+'</div><p class="hint" style="color:inherit"><span style="color:#378ADD;font-weight:700">'+n+'</span> + <span style="color:#BA7517;font-weight:700">'+k+'</span> = '+tot+'</p>'}
 const GEN={
+ shapes(){if(qn===0)SHQ=shuf(['name','sides','sym','pick','equal']);return genShapes()},
+ compose(){if(qn===0)CPQ=shuf(['pieces','area','pieces','area','pieces']);return genCompose()},
+ congr(){if(qn===0)CGQ=shuf(['pick','yesno','side','pick','corner']);return genCongr()},
  skip(){const by=[2,5,10,3,3][qn%5];if(qn%2===0){const s0=by*R(0,4),seq=[0,1,2,3,4].map(k=>s0+by*k),bl=R(1,4),ans=seq[bl];
    return{html:'<p class="q" style="margin:0">Count by <b>'+by+'s</b>. What number is missing?</p><div class="mt">'+seq.map((x,k)=>'<span class="tile'+(k===bl?' blank':'')+'">'+(k===bl?'?':x)+'</span>').join('')+'</div>',run:st=>choose(st,ans,opts4(ans,[ans+1,ans-1,ans+by,ans-by]),right)}}
   const jumps=R(3,5),max=by*jumps<=20?20:(by*jumps<=50?50:100),ans=by*jumps;
@@ -1067,6 +1073,110 @@ const GEN={
     document.querySelectorAll('#luCol .cslot').forEach(s=>s.onclick=()=>{if(s.dataset.c==='t'){tone(true);document.getElementById('luCol').innerHTML=colHtml(a,b,1,'t');goTens()}else{tries++;tone(false);s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');document.getElementById('luMsg').textContent='The 1 is a ten, so it goes on top of the tens.'}});
     const goTens=()=>choose(st,tens,opts4(tens,[tens-1,tens+1,tens+2]),()=>{document.getElementById('luCol').innerHTML=colHtml(a,b,2,null);right()})})}}}
 };
+const SCOL={red:'#E24B4A',blue:'#378ADD',green:'#3B9C3B',purple:'#8E44AD'};
+function regPts(n){const p=[];for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n+(n%2===0?Math.PI/n:0);p.push([0.75*Math.cos(a),0.75*Math.sin(a)])}return p}
+const SHP={
+ square:{name:'square',p:[[0,0],[1,0],[1,1],[0,1]],r90:1},
+ rectangle:{name:'rectangle',p:[[0,0],[1.6,0],[1.6,1],[0,1]],r90:1},
+ triangle:{name:'triangle',p:[[0,0.95],[1.1,0.95],[0.55,0]]},
+ isos:{name:'triangle',p:[[0,1.3],[0.9,1.3],[0.45,0]]},
+ righttri:{name:'triangle',p:[[0,0],[0,1.1],[1.5,1.1]]},
+ rhombus:{name:'rhombus',p:[[0.5,0],[1,0.8],[0.5,1.6],[0,0.8]]},
+ trapezoid:{name:'trapezoid',p:[[0.45,0],[1.25,0],[1.7,0.8],[0,0.8]]},
+ parallelogram:{name:'parallelogram',p:[[0.5,0],[1.7,0],[1.2,0.85],[0,0.85]]},
+ pentagon:{name:'pentagon',p:regPts(5)},
+ hexagon:{name:'hexagon',p:regPts(6)},
+ octagon:{name:'octagon',p:regPts(8)},
+ lshape:{name:'L shape',p:[[0,0],[0.6,0],[0.6,1],[1.4,1],[1.4,1.6],[0,1.6]]}};
+const NAMES=['triangle','square','rectangle','rhombus','trapezoid','pentagon','hexagon','octagon'];
+function cen(p){let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});return[x/p.length,y/p.length]}
+function tf(p,o){o=o||{};const c=cen(p),a=(o.rot||0)*Math.PI/180,sx=(o.sx||1)*(o.flip?-1:1),sy=o.sy||1;
+ return p.map(q=>{let x=(q[0]-c[0])*sx,y=(q[1]-c[1])*sy;return[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]})}
+function edges(p){return p.map((q,i)=>{const r=p[(i+1)%p.length];return Math.hypot(r[0]-q[0],r[1]-q[1])})}
+function allEq(p){const e=edges(p);return e.every(x=>Math.abs(x-e[0])<1e-3)}
+function symAx(p){const c=cen(p),sz=Math.max(...edges(p)),out=[];
+ for(let d=0;d<180;d+=0.5){const a=d*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a);
+  const ok=p.every(q=>{const x=q[0]-c[0],y=q[1]-c[1],t=x*ux+y*uy,rx=2*t*ux-x+c[0],ry=2*t*uy-y+c[1];return p.some(r=>Math.hypot(r[0]-rx,r[1]-ry)<sz*0.01)});
+  if(ok&&!out.some(b=>Math.abs(b-d)<2))out.push(d)}return out}
+function shapeSvg(p,o){o=o||{};const box=o.box||150,pts=tf(p,o);let u=o.u;
+ if(!u){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);u=box*0.78/Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))}
+ const X=q=>box/2+q[0]*u,Y=q=>box/2+q[1]*u,fill=o.fill||'#CECBF6',st=o.stroke||'#534AB7';
+ let s='<svg viewBox="0 0 '+box+' '+box+'" width="'+(o.w||box)+'" height="'+(o.w||box)+'" style="display:block;margin:0 auto;max-width:100%" aria-hidden="true">';
+ s+='<polygon points="'+pts.map(q=>X(q).toFixed(1)+','+Y(q).toFixed(1)).join(' ')+'" fill="'+fill+'" stroke="'+(o.sides?'none':st)+'" stroke-width="4" stroke-linejoin="round"/>';
+ if(o.sides)pts.forEach((q,i)=>{const r=pts[(i+1)%pts.length];s+='<line x1="'+X(q)+'" y1="'+Y(q)+'" x2="'+X(r)+'" y2="'+Y(r)+'" stroke="'+(SCOL[o.sides[i]]||'#888780')+'" stroke-width="7" stroke-linecap="round"/>'});
+ if(o.corners){const c=[0,0];Object.keys(o.corners).forEach(i=>{const q=pts[i],cx=q[0]*0.7,cy=q[1]*0.7;s+='<circle cx="'+X([cx,cy])+'" cy="'+Y([cx,cy])+'" r="11" fill="'+SCOL[o.corners[i]]+'" stroke="#fff" stroke-width="2"/>'})}
+ if(o.lines){symAx(pts).forEach(d=>{const a=d*Math.PI/180,L=box,c=cen(pts);s+='<line x1="'+(X(c)-Math.cos(a)*L)+'" y1="'+(Y(c)-Math.sin(a)*L)+'" x2="'+(X(c)+Math.cos(a)*L)+'" y2="'+(Y(c)+Math.sin(a)*L)+'" stroke="#E24B4A" stroke-width="3" stroke-dasharray="7 5"/>'})}
+ return s+'</svg>'}
+function choosePic(st,ans,pics,onRight,label){st.innerHTML=(label?'<p class="q" style="margin-bottom:0">'+label+'</p>':'')+'<div class="opts">'+pics.map((h,i)=>'<button data-i="'+i+'" style="min-height:130px;padding:8px;background:var(--surface-2)">'+h+'</button>').join('')+'</div>';
+ st.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(+b.dataset.i===ans){tone(true);b.classList.add('ok');st.querySelectorAll('button').forEach(x=>x.onclick=null);setTimeout(onRight,700)}else{tries++;tone(false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');document.getElementById('luMsg').textContent=cur.rule}})}
+function colorChoose(st,ans,cols,onRight){st.innerHTML='<div class="opts">'+cols.map(c=>'<button data-v="'+c+'" style="background:'+SCOL[c]+';color:#fff;font-weight:700;border:0">'+c[0].toUpperCase()+c.slice(1)+'</button>').join('')+'</div>';
+ st.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.v===ans){tone(true);b.style.outline='4px solid var(--border-success)';st.querySelectorAll('button').forEach(x=>x.onclick=null);setTimeout(onRight,700)}else{tries++;tone(false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');document.getElementById('luMsg').textContent=cur.rule}})}
+const H=Math.sqrt(3)/2;
+function hexV(){const v=[];for(let k=0;k<6;k++){const a=k*Math.PI/3;v.push([Math.cos(a),Math.sin(a)])}return v}
+const COMP=[
+ {big:'hexagon',piece:'triangles',n:6,pc:()=>{const v=hexV();return v.map((q,k)=>[[0,0],q,v[(k+1)%6]])}},
+ {big:'hexagon',piece:'rhombuses',n:3,pc:()=>{const v=hexV();return[[[0,0],v[0],v[1],v[2]],[[0,0],v[2],v[3],v[4]],[[0,0],v[4],v[5],v[0]]]}},
+ {big:'hexagon',piece:'trapezoids',n:2,pc:()=>{const v=hexV();return[[v[0],v[1],v[2],v[3]],[v[3],v[4],v[5],v[0]]]}},
+ {big:'trapezoid',piece:'triangles',n:3,pc:()=>[[[0,0],[1,0],[0.5,-H]],[[1,0],[1.5,-H],[0.5,-H]],[[1,0],[2,0],[1.5,-H]]]},
+ {big:'rhombus',piece:'triangles',n:2,pc:()=>[[[0,0],[1,0],[0.5,-H]],[[1,0],[1.5,-H],[0.5,-H]]]},
+ {big:'big triangle',piece:'small triangles',n:4,pc:()=>[[[0,0],[1,0],[0.5,-H]],[[1,0],[2,0],[1.5,-H]],[[0.5,-H],[1.5,-H],[1,-2*H]],[[1,0],[1.5,-H],[0.5,-H]]]},
+ {big:'square',piece:'triangles',n:2,pc:()=>[[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]]},
+ {big:'rectangle',piece:'squares',n:3,pc:()=>[[[0,0],[1,0],[1,1],[0,1]],[[1,0],[2,0],[2,1],[1,1]],[[2,0],[3,0],[3,1],[2,1]]]}];
+const PCOL=[['#F5C4B3','#993C1D'],['#9FE1CB','#0F6E56'],['#FAC775','#854F0B'],['#B5D4F4','#185FA5'],['#F4C0D1','#993556'],['#C0DD97','#3B6D11']];
+function piecesSvg(pcs,box){box=box||200;const all=pcs.flat(),xs=all.map(q=>q[0]),ys=all.map(q=>q[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx,h=Math.max(...ys)-my,u=box*0.8/Math.max(w,h),ox=(box-w*u)/2,oy=(box-h*u)/2;
+ let s='<svg viewBox="0 0 '+box+' '+box+'" width="'+box+'" height="'+box+'" style="display:block;margin:0 auto;max-width:100%" aria-hidden="true">';
+ pcs.forEach((pc,i)=>{const c=PCOL[i%PCOL.length];s+='<polygon points="'+pc.map(q=>(ox+(q[0]-mx)*u).toFixed(1)+','+(oy+(q[1]-my)*u).toFixed(1)).join(' ')+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="3" stroke-linejoin="round"/>'});return s+'</svg>'}
+function polyo(n){const cells=[[0,0]],has=(x,y)=>cells.some(c=>c[0]===x&&c[1]===y);let t=0;while(cells.length<n&&t<500){t++;const c=cells[R(0,cells.length-1)],d=[[1,0],[-1,0],[0,1],[0,-1]][R(0,3)],x=c[0]+d[0],y=c[1]+d[1];if(!has(x,y)&&Math.abs(x)<4&&Math.abs(y)<3)cells.push([x,y])}return cells}
+function gridSvg(cells,col,lab){const C=32,xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1]),mx=Math.min(...xs),my=Math.min(...ys),w=(Math.max(...xs)-mx+1)*C,h=(Math.max(...ys)-my+1)*C,B=Math.max(w,h,4*C)+16;
+ let s='<svg viewBox="0 0 '+B+' '+B+'" width="'+B+'" height="'+B+'" style="display:block;margin:0 auto;max-width:100%" aria-hidden="true">';
+ cells.forEach(c=>{s+='<rect x="'+((B-w)/2+(c[0]-mx)*C)+'" y="'+((B-h)/2+(c[1]-my)*C)+'" width="'+C+'" height="'+C+'" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="2"/>'});
+ return '<div style="text-align:center"><div style="font-weight:700;font-size:20px">'+lab+'</div>'+s+'</svg></div>'}
+function shapeName(k){return SHP[k].name}
+const SORTK=['square','rectangle','triangle','isos','righttri','rhombus','trapezoid','pentagon','hexagon','octagon'];
+function rotFor(k){return SHP[k].r90?[0,90][R(0,1)]:[0,0,15,-15,30][R(0,4)]}
+function genShapes(){const type=SHQ[qn%SHQ.length];
+ if(type==='name'){const k=['square','rectangle','triangle','righttri','rhombus','trapezoid','pentagon','hexagon','octagon'][R(0,8)],a=shapeName(k),o={rot:rotFor(k)};
+  const op=shuf([a].concat(shuf(NAMES.filter(x=>x!==a)).slice(0,3)));
+  return{html:'<p class="q" style="margin:0">What shape is this?</p>'+shapeSvg(SHP[k].p,o),run:st=>choose(st,a,op,right)}}
+ if(type==='sides'){const k=['triangle','square','pentagon','hexagon','octagon','trapezoid','rhombus'][R(0,6)],p=SHP[k].p,n=p.length;
+  return{html:'<p class="q" style="margin:0">How many <b>sides</b> does this shape have?</p>'+shapeSvg(p,{rot:rotFor(k)}),run:st=>choose(st,n,opts4(n,[n+1,n-1,n+2,n-2]),right)}}
+ if(type==='sym'){const k=['square','rectangle','triangle','isos','righttri','rhombus','trapezoid','pentagon','hexagon'][R(0,8)],p=SHP[k].p,n=symAx(p).length;
+  return{html:'<p class="q" style="margin:0">How many <b>lines of symmetry</b>?</p><p class="hint" style="color:inherit;margin:2px 0">A line of symmetry folds it into 2 matching halves.</p><div id="luShp">'+shapeSvg(p,{})+'</div>',run:st=>choose(st,n,opts4(n,[0,1,2,3,4,5,6]),()=>{document.getElementById('luShp').innerHTML=shapeSvg(p,{lines:1});right()})}}
+ if(type==='equal'){const k=['square','rectangle','triangle','isos','rhombus','trapezoid','hexagon','parallelogram'][R(0,7)],p=SHP[k].p,a=allEq(p)?'Yes':'No';
+  return{html:'<p class="q" style="margin:0">Are <b>all the sides</b> the same length?</p>'+shapeSvg(p,{rot:rotFor(k)}),run:st=>choose(st,a,['Yes','No'],right)}}
+ const kinds=[['Which shape has <b>5 sides</b>?',k=>SHP[k].p.length===5],['Which shape has <b>6 sides</b>?',k=>SHP[k].p.length===6],['Which shape has <b>3 sides</b>?',k=>SHP[k].p.length===3],['Which shape has <b>all sides the same length</b>?',k=>allEq(SHP[k].p)],['Which shape has <b>no lines of symmetry</b>?',k=>symAx(SHP[k].p).length===0]];
+ const kd=kinds[R(0,kinds.length-1)];let good=SORTK.filter(kd[1]),bad=SORTK.filter(k=>!kd[1](k));
+ if(kd[0].includes('all sides'))bad=bad.filter(k=>!['pentagon','octagon','hexagon','triangle'].includes(k));
+ const g=good[R(0,good.length-1)],ch=shuf([g].concat(shuf(bad).slice(0,3)));
+ return{html:'<p class="q" style="margin:0">'+kd[0]+'</p>',run:st=>choosePic(st,ch.indexOf(g),ch.map(k=>shapeSvg(SHP[k].p,{box:120,rot:rotFor(k)})),right)}}
+let SHQ=['name','sides','sym','pick','equal'];
+function genCompose(){const type=CPQ[qn%CPQ.length];
+ if(type==='pieces'){const c=COMP[R(0,COMP.length-1)];
+  return{html:'<p class="q" style="margin:0">How many <b>'+c.piece+'</b> make this <b>'+c.big+'</b>?</p>'+piecesSvg(c.pc()),run:st=>choose(st,c.n,opts4(c.n,[c.n+1,c.n-1,c.n+2]),right)}}
+ const n=R(4,8),A=polyo(n),same=R(0,9)<6,m=same?n:n+(R(0,1)?1:-1),B=polyo(m),ans=same?'Same':(m>n?'B is bigger':'A is bigger');
+ return{html:'<p class="q" style="margin:0">Which covers <b>more space</b>? Count the squares.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start">'+gridSvg(A,['#9FE1CB','#0F6E56'],'A')+gridSvg(B,['#FAC775','#854F0B'],'B')+'</div>',
+  run:st=>choose(st,ans,['A is bigger','B is bigger','Same'],()=>{document.getElementById('luMsg').textContent='A has '+n+' squares. B has '+m+' squares.'+(same?' Same area, just moved around!':'');right()})}}
+let CPQ=['pieces','area','pieces','area','pieces'];
+const CGK=['rectangle','isos','righttri','trapezoid','parallelogram','lshape'];
+function genCongr(){const type=CGQ[qn%CGQ.length],U=50;
+ if(type==='pick'){const k=CGK[R(0,CGK.length-1)],p=SHP[k].p,other=CGK.filter(x=>x!==k)[R(0,CGK.length-2)];
+  const ok={rot:[90,180,270][R(0,2)],flip:R(0,1)===1},pics=[shapeSvg(p,Object.assign({box:170,u:U},ok)),shapeSvg(p,{box:170,u:U*1.45,rot:[0,90,180][R(0,2)]}),shapeSvg(p,{box:170,u:U,sx:1.7,rot:[90,180,270][R(0,2)]}),shapeSvg(SHP[other].p,{box:170,u:U,rot:[0,90][R(0,1)]})],ord=shuf([0,1,2,3]);
+  return{html:'<p class="q" style="margin:0">Which one is <b>congruent</b>? Same shape, same size.</p>'+shapeSvg(p,{box:170,u:U,fill:'#F5C4B3',stroke:'#993C1D'}),run:st=>choosePic(st,ord.indexOf(0),ord.map(x=>pics[x]),right)}}
+ if(type==='yesno'){const k=CGK[R(0,CGK.length-1)],p=SHP[k].p,yes=R(0,1)===1,o=yes?{rot:[90,180,270][R(0,2)],flip:R(0,1)===1}:(R(0,1)?{u:U*1.4,rot:[0,90][R(0,1)]}:{sx:1.7,rot:[90,180][R(0,1)]});
+  return{html:'<p class="q" style="margin:0">Are these two shapes <b>congruent</b>?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+shapeSvg(p,{box:170,u:U,fill:'#F5C4B3',stroke:'#993C1D'})+shapeSvg(p,Object.assign({box:170,u:U,fill:'#9FE1CB',stroke:'#0F6E56'},o))+'</div>',run:st=>choose(st,yes?'Yes':'No',['Yes','No'],right)}}
+ if(type==='side'){const k=['rectangle','isos','parallelogram'][R(0,2)],p=SHP[k].p,cols=['blue','green','purple'];let red,ans,sides;
+  if(k==='isos'){red=[1,2][R(0,1)];ans=red===1?2:1}else{red=R(0,3);ans=(red+2)%4}
+  sides=[];let ci=0;for(let i=0;i<p.length;i++){sides[i]=i===red?'red':cols[ci++]}
+  return{html:'<p class="q" style="margin:0">Which side is the <b>same length</b> as the <b style="color:'+SCOL.red+'">red</b> side?</p>'+shapeSvg(p,{sides,rot:[0,30,90,-30][R(0,3)],fill:'#F1EFE8'}),run:st=>colorChoose(st,sides[ans],sides.filter(c=>c!=='red'),right)}}
+ const k=['isos','parallelogram','trapezoid'][R(0,2)],p=SHP[k].p;let red,ans;
+ if(k==='isos'){red=R(0,1);ans=1-red}else if(k==='parallelogram'){red=R(0,3);ans=(red+2)%4}else{red=R(0,3);ans=[1,0,3,2][red]}
+ const cols=['blue','green','purple'],corners={};let ci=0;for(let i=0;i<p.length;i++)corners[i]=i===red?'red':cols[ci++];
+ return{html:'<p class="q" style="margin:0">Which corner is the <b>same size</b> as the <b style="color:'+SCOL.red+'">red</b> corner?</p>'+shapeSvg(p,{corners,rot:[0,30,90,-20][R(0,3)],fill:'#F1EFE8',stroke:'#5F5E5A'}),run:st=>colorChoose(st,corners[ans],Object.values(corners).filter(c=>c!=='red'),right)}}
+let CGQ=['pick','yesno','side','pick','corner'];
+function shapeSample(id){
+ if(id==='shapes')return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">'+[['square','4 sides · 4 lines'],['rectangle','4 sides · 2 lines'],['triangle','3 sides · 3 lines']].map(a=>'<div>'+shapeSvg(SHP[a[0]].p,{box:120,lines:1})+'<div style="font-size:16px;font-weight:600">'+a[0]+'</div><div class="hint">'+a[1]+'</div></div>').join('')+'</div><p class="hint">The red dashed lines are lines of symmetry.</p>';
+ if(id==='compose'){const r=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],L=[[0,0],[0,1],[0,2],[1,2],[2,2],[3,2]];return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><div>'+piecesSvg(COMP[0].pc(),160)+'<div class="hint">6 triangles make a hexagon</div></div><div>'+gridSvg(r,['#9FE1CB','#0F6E56'],'')+gridSvg(L,['#9FE1CB','#0F6E56'],'')+'<div class="hint">Both are 6 squares. Same area!</div></div></div>'}
+ const p=SHP.lshape.p;return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px"><div>'+shapeSvg(p,{box:120,u:30,fill:'#F5C4B3',stroke:'#993C1D'})+'<div class="hint">Shape</div></div><div>'+shapeSvg(p,{box:120,u:30,rot:90,fill:'#9FE1CB',stroke:'#0F6E56'})+'<div class="hint" style="color:var(--text-success)">Turned: congruent ✓</div></div><div>'+shapeSvg(p,{box:120,u:44,fill:'#FAC775',stroke:'#854F0B'})+'<div class="hint" style="color:var(--text-danger)">Bigger: not congruent ✗</div></div></div>'}
 function done(){const st=score>=5?3:score>=3?2:1;if(st>(best[cur.id]||0))best[cur.id]=st;save();
  app.innerHTML=hdr(cur.name+' · done')+'<div style="text-align:center"><h2 style="margin:4px 0">Great job, Lucas!</h2><div style="display:flex;justify-content:center;gap:4px;margin:8px 0">'+stars(st,3,40)+'</div><p class="q">'+score+' of 5 right the first time</p></div><button id="luAg" style="width:100%;min-height:56px;font-size:18px;margin-bottom:8px">Practise again</button><button id="luH2" style="width:100%;min-height:56px;font-size:18px">Home</button>';
  bind(()=>{qn=4;show(hist[4])});document.getElementById('luAg').onclick=()=>start(cur);document.getElementById('luH2').onclick=home}
