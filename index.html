@@ -727,7 +727,7 @@ function pick(f){if(f.id==='mul')return home();const md=f.id==='mul'||f.id==='di
  app.innerHTML=h;bind(home);app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>drill(f,b.dataset.l))}
 function makeQs(f,l){const qs=[];
  if(f.id==='div'){const seen=new Set();for(let k=0;k<10;k++){let d,q,tries=0;do{d=l==='mix'?(k<3?[2,3,5][R(0,2)]:R(2,9)):+l;const qMax=Math.max(Math.floor(99/d),19);q=k<3?R(11,Math.min(15,qMax)):R(11,qMax);tries++}while(seen.has(d*q)&&tries<30);seen.add(d*q);qs.push({a:d*q,b:d,s:'÷',ans:q})}return qs}
- if(f.id==='mul'){const seen=new Set();for(let k=0;k<10;k++){let a,b,t=0;do{a=k<2?[2,5][R(0,1)]:R(2,9);b=R(2,9);t++}while((seen.has(a*10+b)||seen.has(b*10+a))&&t<40);seen.add(a*10+b);if(R(0,1))[a,b]=[b,a];qs.push({a,b,s:'×',ans:a*b})}}
+ if(f.id==='mul'){const seen=new Set();for(let k=0;k<10;k++){let a,b,t=0;do{a=k<2?[3,5][R(0,1)]:R(3,9);b=R(3,9);t++}while((seen.has(a*10+b)||seen.has(b*10+a))&&t<40);seen.add(a*10+b);if(R(0,1))[a,b]=[b,a];qs.push({a,b,s:'×',ans:a*b})}}
  else{const N=+l;const tmp=[];for(let k=0;k<10;k++){if(f.id==='add'){const a=R(0,N-1),b=R(1,N-a);tmp.push({a,b,s:'+',ans:a+b})}else{const a=R(1,N),b=R(0,a);tmp.push({a,b,s:'−',ans:a-b})}}
   tmp.sort((x,y)=>x.a+x.b-y.a-y.b);tmp.slice(0,3).concat(shuf(tmp.slice(3))).forEach(q=>qs.push(q))}
  return qs}
@@ -911,7 +911,7 @@ const full=()=>V.parts.map(p=>p.t).join(' ');
 function hdr(l){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><button id="bvBack" style="min-height:44px;padding:0 14px">&larr; Back</button><span style="flex:1;text-align:center;font-size:13px;color:var(--text-secondary)">'+V.ref+' · '+l+'</span><button id="bvHome" style="min-height:44px;padding:0 14px">Home</button></div>'}
 function bind(back){document.getElementById('bvHome').onclick=home;document.getElementById('bvBack').onclick=back||home}
 function partHtml(p,i,body){return '<div class="part" style="background:var(--bg-tint-'+p.col+');color:var(--text-tint-'+p.col+')"><span class="num" style="background:'+p.c+'">'+(i+1)+'</span><span style="flex:1"><span class="lab">'+p.lab+'</span> <span class="act">· Action: '+p.act+'</span><div class="ptxt">'+(body==null?esc(p.t):body)+'</div></span></div>'}
-const MODES=[["learn","Learn it","Tap each part to hear it and do the action"],["build","Build it","Put the 5 parts in order"],["missing","Missing word","Pick the word that's missing"],["letters","First letters","Say it from the first letters"],["vanish","Disappearing verse","Words vanish until you know it all"],["tricky","Tricky words","Match each word to what it means"]];
+const MODES=[["learn","Learn it","Tap each part to hear it and do the action"],["build","Build it","Put the 5 parts in order"],["missing","Missing word","Pick the word that's missing"],["letters","First letters","Say it from the first letters"]];
 const COLS=["violet","aqua","orange","red","magenta","blue"];
 function home(){const D=["M","T","W","T","F","S","S"];
  let h='<h1 style="margin:0 0 2px">Adam\'s Memory Verse</h1><p style="margin:0 0 4px;font-size:24px;font-weight:600">'+V.ref+' <span style="font-size:15px;font-weight:400;color:var(--text-secondary)">('+V.tr+')</span></p><p style="margin:0 0 14px;font-size:16px">Big idea: '+V.big+'</p>';
