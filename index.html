@@ -565,7 +565,7 @@ try{menu()}catch(e){card.textContent="Something went wrong: "+e.message}
 #maApp .hint{font-size:15px;color:var(--text-secondary);text-align:center;margin:6px 0}
 #maApp .shake{animation:mshake .35s}
 @keyframes mshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#maApp .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#maApp .wkc{padding:0 0 10px}#maApp .wkc .pad{margin-top:4px}@media(max-width:699px){#maApp .wkc .pad{gap:6px}#maApp .wkc .pad button{min-height:46px;font-size:24px}}@media(min-width:700px){#maApp .wk{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}#maApp .wkc{padding:0}#maApp .wkc .pad{margin-top:12px}}#maApp .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 #maApp .pad button{min-height:58px;font-size:26px;font-weight:600}
 #maApp .lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 #maApp .lv button{min-height:56px;font-size:22px;font-weight:600}
@@ -749,7 +749,7 @@ function longDiv(f,l){
    if(stage==='qm'){g.push({col:c.e,row:0,want:c.q});const ps=String(c.p);for(let j=0;j<ps.length;j++)g.push({col:c.e-ps.length+1+j,row:2+2*k,want:+ps[j]})}
    else if(stage==='sb'){const rs=String(c.r);for(let j=0;j<rs.length;j++)g.push({col:c.e-rs.length+1+j,row:3+2*k,want:+rs[j]});if(k<S.length-1)g.push({col:c.e+1,row:3+2*k,want:P.dg[c.e+1],bring:true})}
    return g}
-  function svg(){let s='<svg id="ldSvg" viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:'+Math.round(W*1.3)+'px;display:block;margin:12px auto 0;background:var(--surface-2);border-radius:14px;color:var(--ink);touch-action:manipulation" role="img" aria-label="Long division">';
+  function svg(){let mr=1;fixed.forEach(F=>{if(F[2]>mr)mr=F[2]});if(stage!=='done')group().forEach(c=>{if(c.row>mr)mr=c.row});const HN=Math.min(H,34+(mr+1)*RH+8);let s='<svg id="ldSvg" viewBox="0 0 '+W+' '+HN+'" style="width:100%;max-width:'+Math.round(W*1.15)+'px;display:block;margin:12px auto 0;background:var(--surface-2);border-radius:14px;color:var(--ink);touch-action:manipulation" role="img" aria-label="Long division">';
    const by=ry(1)-FS*0.95;s+='<text x="'+(x0-16)+'" y="'+ry(1)+'" text-anchor="end" font-size="'+FS+'" font-weight="600" fill="currentColor">'+Q.d+'</text>';
    s+='<path d="M'+(x0-8)+' '+by+' L'+(x0+P.n*CW+6)+' '+by+'" stroke="currentColor" stroke-width="3" fill="none"/><path d="M'+(x0-8)+' '+by+' Q'+(x0+6)+' '+(by+FS*0.65)+' '+(x0-8)+' '+(by+FS*1.35)+'" stroke="currentColor" stroke-width="3" fill="none"/>';
    P.dg.forEach((v,j)=>s+=txt(v,j,1));
@@ -777,8 +777,8 @@ function longDiv(f,l){
    group().forEach((cc,n)=>vals[n]=String(cc.want));draw();msg('Here it is. Look at it, then keep going.');setTimeout(()=>{commit();draw()},1600)}
   function bindBoxes(){document.querySelectorAll('#ldSvg rect[data-c]').forEach(r=>r.onclick=()=>{sel=+r.dataset.c;const sv=document.getElementById('ldSvgWrap');sv.innerHTML=svg();bindBoxes()})}
   function draw(){
-   app.innerHTML=hdr('Long division · '+(i+1)+' of '+qs.length)+'<div style="display:flex;justify-content:center;gap:3px;margin-bottom:4px">'+stars(sc,qs.length,20)+'</div><div style="text-align:center;font-size:30px;font-weight:600">'+Q.a+' ÷ '+Q.d+'</div><div id="ldSvgWrap">'+svg()+'</div><p class="hint" id="ldMsg" style="min-height:24px;font-size:17px;text-align:center"></p><div id="ldCtl"></div>';
-   bind(home);bindBoxes();
+   app.innerHTML=hdr('Long division · '+(i+1)+' of '+qs.length)+'<div style="display:flex;justify-content:center;gap:3px;margin-bottom:4px">'+stars(sc,qs.length,20)+'</div><div style="text-align:center;font-size:30px;font-weight:600">'+Q.a+' ÷ '+Q.d+'</div><div class="wk"><div><div id="ldSvgWrap">'+svg()+'</div><p class="hint" id="ldMsg" style="min-height:24px;font-size:17px;text-align:center"></p></div><div id="ldCtl" class="wkc"></div></div>';
+   bind(home);bindBoxes();if(innerWidth<700)setTimeout(()=>{const kp=document.getElementById('ldCtl');if(kp&&kp.getBoundingClientRect().bottom>innerHeight)kp.scrollIntoView({block:'end'})},30);
    const ctl=document.getElementById('ldCtl');
    if(stage==='done'){const ok=!anyWrong;if(ok)sc++;else miss.push(Q);msg('<span style="color:var(--text-success);font-weight:600;font-size:20px">'+Q.a+' ÷ '+Q.d+' = '+Q.ans+'</span><br>Check: '+Q.ans+' × '+Q.d+' = '+Q.a+' ✓');ctl.innerHTML='<button id="ldNx" style="width:100%;min-height:58px;font-size:19px">'+(i<qs.length-1?'Next question':'See my stars')+'</button>';document.getElementById('ldNx').onclick=()=>{i++;play()};return}
    ctl.innerHTML='<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'<button data-n="del" aria-label="Delete">&larr;</button><button data-n="0">0</button><button data-n="hint" style="font-size:18px">Hint</button></div>';
@@ -828,8 +828,8 @@ function colMul(f){
    G().forEach((c,n)=>vals[n]=String(c.want));redraw();msg('Here it is. Look at it, then keep going.');setTimeout(()=>{hintLv=0;commit();draw()},1600)}
   function bindBoxes(){document.querySelectorAll('#cmSvg rect[data-c]').forEach(r=>r.onclick=()=>{sel=+r.dataset.c;redraw()})}
   function draw(){
-   app.innerHTML=hdr('Multiply · '+(i+1)+' of '+qs.length)+'<div style="display:flex;justify-content:center;gap:3px;margin-bottom:4px">'+stars(sc,qs.length,20)+'</div><div style="text-align:center;font-size:30px;font-weight:600">'+q.a+' × '+q.m+'</div><div id="cmWrap"></div><p class="hint" id="cmMsg" style="min-height:24px;font-size:17px;text-align:center"></p><div id="cmCtl"></div>';
-   bind(home);redraw();const ctl=document.getElementById('cmCtl');
+   app.innerHTML=hdr('Multiply · '+(i+1)+' of '+qs.length)+'<div style="display:flex;justify-content:center;gap:3px;margin-bottom:4px">'+stars(sc,qs.length,20)+'</div><div style="text-align:center;font-size:30px;font-weight:600">'+q.a+' × '+q.m+'</div><div class="wk"><div><div id="cmWrap"></div><p class="hint" id="cmMsg" style="min-height:24px;font-size:17px;text-align:center"></p></div><div id="cmCtl" class="wkc"></div></div>';
+   bind(home);redraw();if(innerWidth<700)setTimeout(()=>{const kp=document.getElementById('cmCtl');if(kp&&kp.getBoundingClientRect().bottom>innerHeight)kp.scrollIntoView({block:'end'})},30);const ctl=document.getElementById('cmCtl');
    if(done){if(!anyWrong)sc++;else miss.push(q);msg('<span style="color:var(--text-success);font-weight:600;font-size:20px">'+q.a+' × '+q.m+' = '+q.ans+'</span>');ctl.innerHTML='<button id="cmNx" style="width:100%;min-height:58px;font-size:19px">'+(i<qs.length-1?'Next question':'See my stars')+'</button>';document.getElementById('cmNx').onclick=()=>{i++;play()};return}
    ctl.innerHTML='<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'<button data-n="del" aria-label="Delete">&larr;</button><button data-n="0">0</button><button data-n="hint" style="font-size:18px">Hint</button></div>';
    ctl.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const n=b.dataset.n,g=G();if(n==='hint')return hint();
