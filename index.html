@@ -1232,38 +1232,44 @@ function subGrid(a,b,s){const A=[Math.floor(a/100),Math.floor(a/10)%10,a%10],B=[
  return h+'</div></div>'}
 function genSub3(){let a,b,need=qn!==2;do{a=R(qn<2?111:102,qn<2?199:299);b=R(11,qn<2?49:89)}while(((a%10<b%10)!==need)||((Math.floor(a/10)%10)-(need?1:0)<Math.floor(b/10))||a-b<100);
  const A=[Math.floor(a/100),Math.floor(a/10)%10,a%10],B=[Math.floor(b/10),b%10];
- let bor=false,vals={},sel=0,done={},hint=0,wrongOnes=0;
- const boxes=()=>{const L=[];if(bor){L.push({k:'nt',col:'t',want:String(A[1]-1)},{k:'no',col:'o',want:'1'+A[2]})}L.push({k:'ao',col:'o',want:String((bor?10:0)+A[2]-B[1])},{k:'at',col:'t',want:String(A[1]-(bor?1:0)-B[0])},{k:'ah',col:'h',want:String(A[0])});return L};
- const curBox=()=>boxes().find(x=>!done[x.k]);
- const msg=t=>{document.getElementById('luMsg').innerHTML=t||''};
+ let bor=false,vals={},done={},bad={},hint=0,wrongOnes=0,sel=null;
+ const boxes=()=>{const L=[];if(bor){L.push({k:'nt',col:'t',want:String(A[1]-1)},{k:'no',col:'o',want:'1'})}L.push({k:'ao',col:'o',want:String((bor?10:0)+A[2]-B[1])},{k:'at',col:'t',want:String(A[1]-(bor?1:0)-B[0])},{k:'ah',col:'h',want:String(A[0])});return L};
+ const curBox=()=>{const L=boxes().filter(x=>!done[x.k]);return L.find(x=>x.k===sel)||L[0]};
+ const msg=t=>{const m=document.getElementById('luSm');if(m)m.innerHTML=t||''};
+ const maxLen=cb=>cb.k==='ao'&&need&&!bor?1:cb.want.length;
  function grid(){const cb=curBox(),hl=cb?cb.col:null,HL='background:#FAC775;color:#412402;';
-  const bx=k=>{const B=boxes().find(x=>x.k===k);if(!B)return'';const on=cb&&cb.k===k,v=done[k]?B.want:(vals[k]||'');return '<span class="sbx" data-k="'+k+'" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:'+(k[0]==='n'?34:52)+'px;font-size:'+(k[0]==='n'?24:40)+'px;font-weight:700;border-radius:8px;margin:2px auto;color:'+(done[k]?(k[0]==='n'?'#E24B4A':'#3B6D11'):'#412402')+';'+(done[k]?'':'border:3px '+(on?'solid #BA7517':'dashed #B4B2A9')+';background:'+(on?'#fff':'transparent'))+'">'+v+'</span>'};
+  const bx=k=>{const Bx=boxes().find(x=>x.k===k);if(!Bx)return'';const on=cb&&cb.k===k,small=k[0]==='n',v=done[k]?Bx.want:(vals[k]||'');
+   return '<span class="sbx" data-k="'+k+'" role="button" aria-label="Box" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:'+(small?36:46)+'px;height:'+(small?36:54)+'px;font-size:'+(small?26:40)+'px;font-weight:700;border-radius:8px;margin:2px auto;color:'+(bad[k]?'#E24B4A':done[k]?(small?'#E24B4A':'#3B6D11'):'#412402')+';'+(done[k]?'':'border:3px '+(on?'solid #BA7517':'dashed #888780')+';background:'+(bad[k]?'#F7C1C1':on?'#fff':'rgba(255,255,255,.5)'))+'">'+v+'</span>'};
   const c=(col,inner,ex)=>'<span style="border-radius:8px;'+(hl===col?HL:'')+(ex||'')+'">'+inner+'</span>';
   const strike=v=>'<span style="text-decoration:line-through;text-decoration-color:#E24B4A;text-decoration-thickness:4px">'+v+'</span>';
-  let h='<div style="display:flex;justify-content:center"><div class="col" style="color:var(--ink);grid-template-columns:40px 60px 60px 60px"><span></span><span class="hd">hundreds</span><span class="hd">tens</span><span class="hd">ones</span>';
-  h+='<span></span>'+c('h','')+c('t',bor?bx('nt'):'','min-height:34px')+c('o',bor?bx('no'):'','min-height:34px');
-  h+='<span></span>'+c('h',A[0])+c('t','<button id="luTens" aria-label="Tens digit" style="min-height:0;height:54px;width:52px;padding:0;font:inherit;border:0;background:transparent;color:inherit;cursor:pointer">'+(bor?strike(A[1]):A[1])+'</button>')+c('o',bor?strike(A[2]):A[2]);
-  h+='<span>−</span>'+c('h','')+c('t',B[0])+c('o',B[1])+'<span class="line"></span>';
-  h+='<span></span>'+c('h',bx('ah'))+c('t',bx('at'))+c('o',bx('ao'));
+  const lab=t=>'<span style="font-size:13px;font-weight:700;align-self:center;text-align:right;padding-right:6px;color:var(--text-secondary)">'+t+'</span>';
+  let h='<div style="display:flex;justify-content:center"><div class="col" style="color:var(--ink);grid-template-columns:72px 62px 62px 62px"><span></span><span class="hd">hundreds</span><span class="hd">tens</span><span class="hd">ones</span>';
+  h+=(bor?lab('borrow'):'<span></span>')+c('h','')+c('t',bor?bx('nt'):'','min-height:40px')+c('o',bor?bx('no'):'','min-height:40px');
+  const ones=bor&&done.no?'<span style="color:#E24B4A">1</span>'+A[2]:A[2];
+  h+='<span></span>'+c('h',A[0])+c('t','<button id="luTens" aria-label="Tens digit" style="min-height:0;height:54px;width:56px;padding:0;font:inherit;border:0;background:transparent;color:inherit;cursor:pointer">'+(bor?strike(A[1]):A[1])+'</button>')+c('o',ones);
+  h+='<span style="text-align:right;padding-right:8px">−</span>'+c('h','')+c('t',B[0])+c('o',B[1])+'<span class="line"></span>';
+  h+=lab('answer')+c('h',bx('ah'))+c('t',bx('at'))+c('o',bx('ao'));
   return h+'</div></div>'}
  function draw(){document.getElementById('luCol').innerHTML=grid();
+  document.querySelectorAll('#luCol .sbx').forEach(e=>e.onclick=()=>{if(!done[e.dataset.k]){sel=e.dataset.k;draw()}});
   document.getElementById('luTens').onclick=()=>{if(bor)return;if(!need){tries++;tone(false);msg('You have enough ones. No need to borrow!');return}
-   if(done.ao){return}tone(true);bor=true;vals={};msg('');draw()}}
- function check(){const cb=curBox();const v=vals[cb.k]||'';if(v.length<(cb.k==='ao'&&need&&!bor?1:cb.want.length))return;
-  if(v===cb.want){tone(true);done[cb.k]=1;hint=0;msg('');draw();if(!curBox()){setTimeout(right,500)}return}
-  tries++;tone(false);delete vals[cb.k];
+   tone(true);bor=true;vals={};sel=null;msg('Borrow: fill in the top boxes.');draw()}}
+ function check(){const cb=curBox();const v=vals[cb.k]||'';if(v.length<maxLen(cb))return;
+  if(v===cb.want){tone(true);done[cb.k]=1;sel=null;hint=0;msg(cb.k==='no'?'Now the answer!':'');draw();if(!boxes().some(x=>!done[x.k]))setTimeout(right,500);return}
+  tries++;tone(false);bad[cb.k]=1;draw();
   if(cb.k==='ao'&&need&&!bor){wrongOnes++;msg(wrongOnes<2?'Can you take '+B[1]+' away from '+A[2]+'? Look again.':'Not enough ones! Borrow a ten from the column to the left.')}
-  else if(cb.k==='nt')msg('You borrowed one ten. What is '+A[1]+' take away 1?');
-  else if(cb.k==='no')msg('The ten you borrowed goes next to the '+A[2]+'. 10 + '+A[2]+' = ?');
-  else msg('Not quite. Try again!');draw()}
+  else if(cb.k==='nt')msg('You borrowed one ten. '+A[1]+' take away 1 = ?');
+  else if(cb.k==='no')msg('Put a 1 next to the '+A[2]+'. It becomes 1'+A[2]+'.');
+  else msg('Not quite. Try again!');
+  setTimeout(()=>{delete bad[cb.k];delete vals[cb.k];draw()},700)}
  function doHint(){const cb=curBox();tries++;hint++;
   if(cb.k==='ao'&&need&&!bor){msg(hint<2?'Is '+A[2]+' big enough to take away '+B[1]+'?':'No! Tap the tens number to borrow a ten.');return}
-  if(hint<2){msg({nt:'Cross out the tens and take away 1.',no:'Put a 1 in front of the ones: '+A[2]+' becomes 1'+A[2]+'.',ao:(bor?'1'+A[2]:A[2])+' − '+B[1]+' = ?',at:(bor?A[1]-1:A[1])+' − '+B[0]+' = ?',ah:'Nothing to take away. Bring down the '+A[0]+'.'}[cb.k]);return}
-  vals[cb.k]=cb.want;draw();msg('Here it is. Keep going!');setTimeout(()=>{hint=0;check()},900)}
+  if(hint<2){msg({nt:'Cross out the tens and take away 1.',no:'Put a 1 next to the '+A[2]+' so it becomes 1'+A[2]+'.',ao:(bor?'1'+A[2]:A[2])+' − '+B[1]+' = ?',at:(bor?A[1]-1:A[1])+' − '+B[0]+' = ?',ah:'Nothing to take away. Bring down the '+A[0]+'.'}[cb.k]);return}
+  vals[cb.k]=cb.want;draw();setTimeout(()=>{hint=0;check()},700)}
  return{html:'<p class="q" style="margin:0"><b>'+a+' − '+b+'</b></p><div id="luCol"></div>',run:st=>{
-  st.innerHTML='<div class="pad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'" style="min-height:54px;font-size:26px;font-weight:600">'+n+'</button>').join('')+'<button data-n="del" aria-label="Delete" style="min-height:54px;font-size:24px">&larr;</button><button data-n="0" style="min-height:54px;font-size:26px;font-weight:600">0</button><button data-n="hint" style="min-height:54px;font-size:18px">Hint</button></div>';
-  draw();st.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const n=b.dataset.n,cb=curBox();if(!cb)return;if(n==='hint')return doHint();if(n==='del'){vals[cb.k]=(vals[cb.k]||'').slice(0,-1);draw();return}
-   vals[cb.k]=((vals[cb.k]||'')+n).slice(0,cb.k==='ao'&&need&&!bor?1:cb.want.length);draw();check()})}}}
+  st.innerHTML='<p id="luSm" class="q" style="font-size:18px;font-weight:600;min-height:26px;margin:8px 0 0"></p><div class="pad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button type="button" data-n="'+n+'" style="min-height:54px;font-size:26px;font-weight:600;touch-action:manipulation">'+n+'</button>').join('')+'<button type="button" data-n="del" aria-label="Delete" style="min-height:54px;font-size:24px;touch-action:manipulation">&larr;</button><button type="button" data-n="0" style="min-height:54px;font-size:26px;font-weight:600;touch-action:manipulation">0</button><button type="button" data-n="hint" style="min-height:54px;font-size:18px;touch-action:manipulation">Hint</button></div>';
+  draw();st.querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.n,cb=curBox();if(!cb)return;if(n==='hint')return doHint();if(n==='del'){vals[cb.k]=(vals[cb.k]||'').slice(0,-1);draw();return}
+   if(bad[cb.k])return;vals[cb.k]=((vals[cb.k]||'')+n).slice(0,maxLen(cb));sel=cb.k;draw();check()}))}}}
 function genClock(){const h=R(1,12),m=[0,15,30,45][R(0,3)],ans=timeName(h,m);
  const op=shuf([timeName(h,0),timeName(h,15),timeName(h,30),timeName(h,45)]);
  return{html:'<p class="q" style="margin:0">What time is it?</p>'+clockSvg(h,m)+'<p class="hint" style="color:inherit">Short blue hand = hour. Long red hand = minutes.</p>',run:st=>choose(st,ans,op,right)}}
