@@ -999,7 +999,7 @@ try{home()}catch(e){app.textContent='Something went wrong: '+e.message}
 #luApp .col .c{font-size:24px;color:#E24B4A;height:30px}
 #luApp .col .line{grid-column:1/-1;border-top:4px solid currentColor;margin:4px 0}
 #luApp .col .hd{font-size:13px;font-weight:600;color:var(--text-secondary)}
-</style>
+@media(min-width:760px){#luApp:has(#luBorBtn){max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:24px;align-items:start}#luApp:has(#luBorBtn)>*{grid-column:1/-1}#luApp:has(#luBorBtn)>:nth-child(3){grid-column:1;grid-row:3}#luApp:has(#luBorBtn)>#luStage{grid-column:2;grid-row:3}#luApp:has(#luBorBtn)>#luMsg{grid-column:1;grid-row:4}}</style>
 <div id="luApp"></div>
 <script>
 {
@@ -1014,7 +1014,7 @@ const SK=[
  {id:"compose",name:"Build with shapes",col:"aqua",rule:"Small shapes can make a big shape. Moving the pieces around doesn't change the area.",ex:"6 triangles make a hexagon. 6 squares in a row or in an L shape both cover the same space."},
  {id:"congr",name:"Congruent shapes",col:"orange",rule:"Congruent = same shape AND same size. You can turn it or flip it and it still matches.",ex:"Turn a shape around and it's still congruent. Make it bigger and it's not."},
  {id:"round",name:"Round to 10",col:"green",rule:"Find the two tens it's between. 5 or more rounds up. 4 or less rounds down.",ex:"137 is between 130 and 140. The 7 is 5 or more, so it rounds up to 140."},
- {id:"sub3",name:"Subtracting (borrowing)",col:"red",rule:"Start with the ones. Not enough ones? Tap the tens to borrow a ten, then fix both numbers on top.",ex:"123 − 18: 3 − 8 doesn't work, so borrow a ten. 13 − 8 = 5. 1 − 1 = 0 tens. 1 hundred. Answer: 105."},
+ {id:"sub3",name:"Subtracting (borrowing)",col:"red",rule:"Start with the ones. Not enough ones? Press Borrow, then fill in the top boxes.",ex:"123 − 18: 3 − 8 doesn't work, so borrow a ten. 13 − 8 = 5. 1 − 1 = 0 tens. 1 hundred. Answer: 105."},
  {id:"clock",name:"Telling time",col:"blue",rule:"Short hand = hour. Long hand = minutes.",ex:"Long hand on 3 = quarter past. On 6 = half past. On 9 = quarter to. On 12 = o'clock."},
  {id:"money",name:"Money",col:"orange",rule:"nickel = 5¢, dime = 10¢, quarter = 25¢. 100¢ = $1.00.",ex:"Count the biggest coins first: 25, 50, 60, 65. That's 65¢."},
  {id:"share",name:"Fair share",col:"magenta",rule:"Fair share = everyone gets the same amount.",ex:"12 cookies and 3 friends: give one to each friend until they're gone. Each friend gets 4."}];
@@ -1252,8 +1252,9 @@ function genSub3(){let a,b,need=qn!==2;do{a=R(qn<2?111:102,qn<2?199:299);b=R(11,
   return h+'</div></div>'}
  function draw(){document.getElementById('luCol').innerHTML=grid();
   document.querySelectorAll('#luCol .sbx').forEach(e=>e.onclick=()=>{if(!done[e.dataset.k]){sel=e.dataset.k;draw()}});
-  document.getElementById('luTens').onclick=()=>{if(bor)return;if(!need){tries++;tone(false);msg('You have enough ones. No need to borrow!');return}
-   tone(true);bor=true;vals={};sel=null;msg('Borrow: fill in the top boxes.');draw()}}
+  document.getElementById('luTens').onclick=doBorrow;const bb=document.getElementById('luBorBtn');if(bb){bb.disabled=bor;bb.style.opacity=bor?.4:1}}
+ function doBorrow(){if(bor)return;if(!need){tries++;tone(false);msg('You have enough ones. No need to borrow!');return}
+   tone(true);bor=true;vals={};sel=null;msg('Borrow: fill in the top boxes.');draw()}
  function check(){const cb=curBox();const v=vals[cb.k]||'';if(v.length<maxLen(cb))return;
   if(v===cb.want){tone(true);done[cb.k]=1;sel=null;hint=0;msg(cb.k==='no'?'Now the answer!':'');draw();if(!boxes().some(x=>!done[x.k]))setTimeout(right,500);return}
   tries++;tone(false);bad[cb.k]=1;draw();
@@ -1267,9 +1268,11 @@ function genSub3(){let a,b,need=qn!==2;do{a=R(qn<2?111:102,qn<2?199:299);b=R(11,
   if(hint<2){msg({nt:'Cross out the tens and take away 1.',no:'Put a 1 next to the '+A[2]+' so it becomes 1'+A[2]+'.',ao:(bor?'1'+A[2]:A[2])+' − '+B[1]+' = ?',at:(bor?A[1]-1:A[1])+' − '+B[0]+' = ?',ah:'Nothing to take away. Bring down the '+A[0]+'.'}[cb.k]);return}
   vals[cb.k]=cb.want;draw();setTimeout(()=>{hint=0;check()},700)}
  return{html:'<p class="q" style="margin:0"><b>'+a+' − '+b+'</b></p><div id="luCol"></div>',run:st=>{
-  st.innerHTML='<p id="luSm" class="q" style="font-size:18px;font-weight:600;min-height:26px;margin:8px 0 0"></p><div class="pad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button type="button" data-n="'+n+'" style="min-height:54px;font-size:26px;font-weight:600;touch-action:manipulation">'+n+'</button>').join('')+'<button type="button" data-n="del" aria-label="Delete" style="min-height:54px;font-size:24px;touch-action:manipulation">&larr;</button><button type="button" data-n="0" style="min-height:54px;font-size:26px;font-weight:600;touch-action:manipulation">0</button><button type="button" data-n="hint" style="min-height:54px;font-size:18px;touch-action:manipulation">Hint</button></div>';
-  draw();st.querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.n,cb=curBox();if(!cb)return;if(n==='hint')return doHint();if(n==='del'){vals[cb.k]=(vals[cb.k]||'').slice(0,-1);draw();return}
-   if(bad[cb.k])return;vals[cb.k]=((vals[cb.k]||'')+n).slice(0,maxLen(cb));sel=cb.k;draw();check()}))}}}
+  st.innerHTML='<p id="luSm" class="q" style="font-size:18px;font-weight:600;min-height:26px;margin:8px 0 0"></p><button type="button" id="luBorBtn" style="width:100%;min-height:52px;font-size:19px;font-weight:700;margin-top:6px;background:#FAC775;color:#412402;border:0;touch-action:manipulation">Borrow a ten from the tens</button><div class="pad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button type="button" data-n="'+n+'" style="min-height:54px;font-size:26px;font-weight:600;touch-action:manipulation">'+n+'</button>').join('')+'<button type="button" data-n="del" aria-label="Delete" style="min-height:54px;font-size:24px;touch-action:manipulation">&larr;</button><button type="button" data-n="0" style="min-height:54px;font-size:26px;font-weight:600;touch-action:manipulation">0</button><button type="button" data-n="hint" style="min-height:54px;font-size:18px;touch-action:manipulation">Hint</button></div>';
+  const press=n=>{const cb=curBox();if(!cb)return;if(n==='hint')return doHint();if(n==='del'){vals[cb.k]=(vals[cb.k]||'').slice(0,-1);draw();return}
+   if(bad[cb.k])return;vals[cb.k]=((vals[cb.k]||'')+n).slice(0,maxLen(cb));sel=cb.k;draw();check()};
+  draw();document.getElementById('luBorBtn').onclick=doBorrow;st.querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',()=>press(b.dataset.n)));
+  if(window.luKey)document.removeEventListener('keydown',window.luKey);window.luKey=e=>{if(!document.getElementById('luBorBtn')||!st.isConnected){document.removeEventListener('keydown',window.luKey);return}if(/^[0-9]$/.test(e.key)){e.preventDefault();press(e.key)}else if(e.key==='Backspace'){e.preventDefault();press('del')}else if(e.key==='b'||e.key==='B')doBorrow()};document.addEventListener('keydown',window.luKey)}}}
 function genClock(){const h=R(1,12),m=[0,15,30,45][R(0,3)],ans=timeName(h,m);
  const op=shuf([timeName(h,0),timeName(h,15),timeName(h,30),timeName(h,45)]);
  return{html:'<p class="q" style="margin:0">What time is it?</p>'+clockSvg(h,m)+'<p class="hint" style="color:inherit">Short blue hand = hour. Long red hand = minutes.</p>',run:st=>choose(st,ans,op,right)}}
