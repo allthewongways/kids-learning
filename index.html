@@ -1625,7 +1625,7 @@ try{home()}catch(e){app.textContent='Something went wrong: '+e.message}
 @media(max-width:600px){#kpApp .ln{font-size:24px}}
 </style>
 <div id="kpApp"><h1 style="margin:0 0 4px">Christmas play</h1><p style="margin:0 0 8px;font-size:18px;font-weight:600">Shepherds' song</p>
-<audio id="kpAud" src="m/shepherds.mp3?v=2" preload="auto"></audio>
+<audio id="kpAud" src="m/shepherds.mp3?v=3" preload="auto"></audio>
 <div id="kpLines"></div>
 <div style="height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin:10px 0"><div id="kpBar" style="height:100%;width:0;background:#EF9F27"></div></div>
 <div class="ctl"><button id="kpPlay" style="min-width:150px;font-weight:700">&#9654; Play</button><button id="kpSlow">Slower</button><button id="kpLoop">Repeat</button><button id="kpQuiet">Hide the words</button></div>
@@ -1676,4 +1676,4 @@ document.getElementById("allKids").onclick=()=>{try{history.replaceState(null,""
 Object.keys(KID).forEach(k=>document.querySelectorAll("#"+KID[k].nav+" button").forEach(b=>b.onclick=()=>go(k+"-"+b.dataset.t)));
 window.addEventListener("hashchange",route);route()}
 </script>
-</div><script>(function(){var V='1796951453';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(t&&t.trim()!==V){location.reload()}}).catch(function(){})}catch(e){}}document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script></body></html>
+</div><script>(function(){var V='1796951512';function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(t&&t.trim()!==V){location.reload()}}).catch(function(){})}catch(e){}}document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script></body></html>
